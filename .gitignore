@@ -1,0 +1,9 @@
+build/
+.pio/
+simulator/dist/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.env
+*.pem
