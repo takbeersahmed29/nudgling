@@ -7,10 +7,16 @@ using namespace nudgling;
 
 constexpr int kIntPin = 3;
 constexpr uint32_t kLightSleepMs = 20000;
+constexpr uint32_t kDeepSleepMs = 60000;  // a way back if the INT1 wire is loose. 0 = no time limit
 
 OledDisplay oled;
 Lis3dh sensor;
 RTC_DATA_ATTR int wakes = 0;
+
+void stop(const char* why) {
+  Serial.println(why);
+  while (true) delay(1000);
+}
 
 void countdown(const char* what) {
   for (int s = 5; s > 0; --s) {
@@ -22,27 +28,29 @@ void countdown(const char* what) {
 void setup() {
   Serial.begin(115200);
   delay(1500);  // time for the serial monitor to reconnect
-  if (sleepcontrol::wokeFromDeepSleep()) Serial.printf("Woken from deep sleep by motion, %d so far\n", ++wakes);
+  const sleepcontrol::Boot boot = sleepcontrol::bootReason();
+  if (boot == sleepcontrol::Boot::WokeByPin) Serial.printf("Woken from deep sleep by motion, %d so far\n", ++wakes);
+  if (boot == sleepcontrol::Boot::WokeByTimer)
+    Serial.println("Deep sleep ended by the timer. Was it moved? Check INT1.");
 
   Wire.begin(6, 7, 400000);
-  if (!sensor.begin()) {
-    Serial.println("No LIS3DH, so nothing could wake the chip. Stopping here.");
-    while (true) delay(1000);
-  }
+  if (!sensor.begin()) stop("No LIS3DH, so nothing could wake the chip. Stopping here.");
   if (!sleepcontrol::canWakeFromDeepSleep(kIntPin))
-    Serial.printf("GPIO%d cannot wake this chip from deep sleep!\n", kIntPin);
+    stop("This pin cannot wake the chip from deep sleep. Stopping here.");
   if (oled.begin()) oled.setPower(false);
 }
 
 void loop() {
   countdown("Light sleep");
-  sensor.armWake(0.10f);
-  const bool moved = sleepcontrol::lightSleep(kIntPin, kLightSleepMs);
-  sensor.resume();
+  if (!sensor.armWake(0.10f)) stop("The LIS3DH did not accept its wake-up settings.");
+  const sleepcontrol::Result light = sleepcontrol::lightSleep(kIntPin, kLightSleepMs);
+  if (!sensor.resume()) stop("The LIS3DH did not come back.");
   delay(1500);
-  Serial.println(moved ? "Woken by motion" : "Woken by the timer");
+  Serial.printf("Light sleep: %s\n", toString(light));
 
   countdown("Deep sleep");
-  sensor.armWake(0.10f);
-  sleepcontrol::deepSleep(kIntPin);  // continues in setup() when you move it
+  if (!sensor.armWake(0.10f)) stop("The LIS3DH did not accept its wake-up settings.");
+  const sleepcontrol::Result deep = sleepcontrol::deepSleep(kIntPin, kDeepSleepMs);  // continues in setup()
+  Serial.printf("Still awake: %s\n", toString(deep));
+  sensor.resume();
 }

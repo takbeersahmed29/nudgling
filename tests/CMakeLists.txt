@@ -26,5 +26,13 @@ target_link_libraries(render_frames core)
 add_executable(parity parity.cpp)
 target_link_libraries(parity core)
 
+# The firmware's application layer and drivers, on a pretend ESP32 board.
+file(GLOB APP ${CMAKE_CURRENT_SOURCE_DIR}/../src/app/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../src/drivers/*.cpp)
+add_executable(nudgling_app_tests main.cpp test_app.cpp fakes/fake_board.cpp ${APP})
+target_include_directories(nudgling_app_tests PRIVATE fakes)
+target_compile_definitions(nudgling_app_tests PRIVATE ARDUINO=10800 ARDUINO_ARCH_ESP32)
+target_link_libraries(nudgling_app_tests core)
+
 enable_testing()
 add_test(NAME core COMMAND nudgling_tests)
+add_test(NAME app COMMAND nudgling_app_tests)

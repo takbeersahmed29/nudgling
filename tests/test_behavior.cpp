@@ -200,25 +200,41 @@ TEST("behaviour: broken personality settings are repaired") {
 
 TEST("power: modes follow mood and time asleep") {
   PowerPolicy p;
-  CHECK(p.decide(Mood::Idle, 0, false) == PowerMode::Active);
-  CHECK(p.decide(Mood::Reacting, 0, false) == PowerMode::Active);
-  CHECK(p.decide(Mood::Drowsy, 0, false) == PowerMode::Dimmed);
-  CHECK(p.decide(Mood::Asleep, 1000, false) == PowerMode::Dimmed);
-  CHECK(p.decide(Mood::Asleep, 25000, false) == PowerMode::LightSleep);
-  CHECK(p.decide(Mood::Asleep, 600000, false) == PowerMode::DeepSleep);
-  CHECK(p.decide(Mood::Asleep, 600000, true) == PowerMode::Dimmed);  // USB connected
+  CHECK(p.decide(Mood::Idle, 0) == PowerMode::Active);
+  CHECK(p.decide(Mood::Reacting, 0) == PowerMode::Active);
+  CHECK(p.decide(Mood::Drowsy, 0) == PowerMode::Dimmed);
+  CHECK(p.decide(Mood::Asleep, 1000) == PowerMode::Dimmed);
+  CHECK(p.decide(Mood::Asleep, 25000) == PowerMode::LightSleep);
+  CHECK(p.decide(Mood::Asleep, 600000) == PowerMode::DeepSleep);
   CHECK(p.lightSleepBudget(100000) == 500000);
+  CHECK(p.lightSleepBudget(599999) >= 100 && p.lightSleepBudget(700000) >= 100);  // never too short to sleep
+}
+
+TEST("power: nothing that is not permitted is ever chosen") {
+  const PowerPolicy p;
+  const uint32_t ages[] = {0, 24999, 25000, 599999, 600000, 4000000000u};
+  for (int bits = 0; bits < 8; ++bits) {
+    const SleepPermit ok{bool(bits & 1), bool(bits & 2), bool(bits & 4)};
+    for (uint32_t age : ages) {
+      const PowerMode m = p.decide(Mood::Asleep, age, ok);
+      CHECK(m != PowerMode::ScreenOff || ok.screenOff);
+      CHECK(m != PowerMode::LightSleep || ok.lightSleep);
+      CHECK(m != PowerMode::DeepSleep || (ok.deepSleep && age >= 600000));
+    }
+  }
+  CHECK(p.decide(Mood::Asleep, 600000, SleepPermit::none()) == PowerMode::Dimmed);
+  CHECK(p.lightSleepBudget(1000, false) == 0);
 }
 
 TEST("power: sleep modes can be disabled") {
   PowerConfig c;
   c.allowDeepSleep = false;
-  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999, false) == PowerMode::LightSleep);
+  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999) == PowerMode::LightSleep);
   CHECK(PowerPolicy(c).lightSleepBudget(9999999) == 0);
   c.allowLightSleep = false;
-  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999, false) == PowerMode::Dimmed);
+  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999) == PowerMode::ScreenOff);
   c.enabled = false;
-  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999, false) == PowerMode::Active);
+  CHECK(PowerPolicy(c).decide(Mood::Asleep, 9999999) == PowerMode::Active);
 }
 
 TEST("power: config is clamped") {

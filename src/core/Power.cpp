@@ -7,6 +7,7 @@ const char* toString(PowerMode m) {
   switch (m) {
     case PowerMode::Active: return "active";
     case PowerMode::Dimmed: return "dimmed";
+    case PowerMode::ScreenOff: return "screen off";
     case PowerMode::LightSleep: return "light sleep";
     case PowerMode::DeepSleep: return "deep sleep";
   }
@@ -26,18 +27,20 @@ void PowerPolicy::setConfig(const PowerConfig& cfg) {
   cfg_.sanitize();
 }
 
-PowerMode PowerPolicy::decide(Mood mood, uint32_t asleepMs, bool inhibit) const {
+PowerMode PowerPolicy::decide(Mood mood, uint32_t asleepMs, const SleepPermit& permit) const {
   if (!cfg_.enabled) return PowerMode::Active;
   if (mood == Mood::Idle || mood == Mood::Reacting) return PowerMode::Active;
-  if (mood == Mood::Drowsy || inhibit) return PowerMode::Dimmed;
-  if (cfg_.allowDeepSleep && asleepMs >= cfg_.deepSleepAfterMs) return PowerMode::DeepSleep;
-  if (cfg_.allowLightSleep && asleepMs >= cfg_.displayOffAfterMs) return PowerMode::LightSleep;
-  return PowerMode::Dimmed;
+  if (mood == Mood::Drowsy || asleepMs < cfg_.displayOffAfterMs) return PowerMode::Dimmed;
+  if (cfg_.allowDeepSleep && permit.deepSleep && asleepMs >= cfg_.deepSleepAfterMs) return PowerMode::DeepSleep;
+  if (cfg_.allowLightSleep && permit.lightSleep) return PowerMode::LightSleep;
+  return permit.screenOff ? PowerMode::ScreenOff : PowerMode::Dimmed;
 }
 
-uint32_t PowerPolicy::lightSleepBudget(uint32_t asleepMs) const {
-  if (!cfg_.allowDeepSleep) return 0;
-  return asleepMs >= cfg_.deepSleepAfterMs ? 1 : cfg_.deepSleepAfterMs - asleepMs;
+uint32_t PowerPolicy::lightSleepBudget(uint32_t asleepMs, bool deepSleepPermitted) const {
+  if (!cfg_.allowDeepSleep || !deepSleepPermitted) return 0;
+  constexpr uint32_t kShortest = 100;  // the ESP32 refuses to sleep for less than its own overhead
+  const uint32_t left = asleepMs < cfg_.deepSleepAfterMs ? cfg_.deepSleepAfterMs - asleepMs : 0;
+  return left > kShortest ? left : kShortest;
 }
 
 uint32_t PowerPolicy::framePeriodMs(PowerMode m) const {

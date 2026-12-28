@@ -7,10 +7,19 @@ namespace nudgling {
 enum class PowerMode : uint8_t {
   Active,      ///< full brightness, full frame rate
   Dimmed,      ///< drowsy or just fell asleep: dim display, low frame rate
+  ScreenOff,   ///< display off, CPU still watching the sensor. Used when real sleep is not safe.
   LightSleep,  ///< display off, CPU suspended, RAM kept
   DeepSleep,   ///< everything off except the accelerometer; waking reboots the ESP32
 };
 const char* toString(PowerMode m);
+
+/// What the hardware can do right now. The policy never picks a mode that is not permitted.
+struct SleepPermit {
+  bool screenOff = true;
+  bool lightSleep = true;
+  bool deepSleep = true;
+  static SleepPermit none() { return {false, false, false}; }
+};
 
 struct PowerConfig {
   bool enabled = true;  ///< false = never sleep
@@ -30,10 +39,9 @@ class PowerPolicy {
   void setConfig(const PowerConfig& cfg);
   const PowerConfig& config() const { return cfg_; }
 
-  /// `inhibit` blocks both sleep modes, for example while a USB host is connected.
-  PowerMode decide(Mood mood, uint32_t asleepMs, bool inhibit) const;
+  PowerMode decide(Mood mood, uint32_t asleepMs, const SleepPermit& permit = SleepPermit()) const;
   /// How long a light sleep may last before deep sleep is due. 0 = no limit.
-  uint32_t lightSleepBudget(uint32_t asleepMs) const;
+  uint32_t lightSleepBudget(uint32_t asleepMs, bool deepSleepPermitted = true) const;
   uint32_t framePeriodMs(PowerMode m) const;
   uint8_t contrast(PowerMode m) const { return m == PowerMode::Active ? cfg_.activeContrast : cfg_.dimmedContrast; }
 

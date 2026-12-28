@@ -20,7 +20,11 @@ class Lis3dh {
   bool read(Accel& out);
   /// True once per tap found by the click engine.
   bool tapped();
+  /// Sets the resting level of the INT1 pin, so that the ESP32 can check the wire to it.
+  /// Only while awake. armWake() and resume() put it back to low.
+  bool driveInt1(bool high);
   /// Low-power mode (25 Hz) in which any movement above `wakeG` drives INT1 high until read.
+  /// Returns false if any step failed. Then nothing can be relied on to wake the ESP32.
   bool armWake(float wakeG = 0.10f);
   /// Returns to normal sampling after armWake().
   bool resume() { return configure(); }

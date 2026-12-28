@@ -41,6 +41,9 @@ struct AppConfig {
   PowerConfig power;
   Personality personality = personalities::sunny();
   bool stayAwakeOnUsb = true;  ///< no light or deep sleep while a computer is connected
+  /// Do not use light or deep sleep until the console command `waketest` has shown that moving the
+  /// pet wakes it. Until then only the display switches off. The result is kept in flash.
+  bool requireWakeTest = true;
 };
 
 class NudglingApp {
@@ -53,14 +56,26 @@ class NudglingApp {
   Pet& pet() { return *pet_; }
   bool hasDisplay() const { return displayOk_; }
   bool hasSensor() const { return sensorOk_; }
+  /// Sleep modes that are safe to use now: wired correctly, tested, and not failing.
+  SleepPermit sleepPermit() const;
+  PowerMode powerMode() const { return mode_; }
   /// Battery voltage in millivolts, or 0 without a sense pin.
   int batteryMillivolts();
 
  private:
+  enum : uint8_t { kLightTested = 1, kDeepTested = 2 };
+
   void sampleMotion(uint32_t now);
   void applyPower(uint32_t now);
   void goLightSleep(uint32_t now);
-  [[noreturn]] void goDeepSleep();
+  /// Returns only if the chip did not go to sleep.
+  void goDeepSleep();
+  bool armWakeUp();
+  void backAwake(bool moved);
+  void sleepFailed(const char* why);
+  void wakeTest();
+  bool finishWakeTest();
+  void saveWakeTest(uint8_t passed);
   void checkBattery(uint32_t now);
   void logChanges();
 #ifndef NUDGLING_NO_CONSOLE
@@ -69,6 +84,7 @@ class NudglingApp {
 #endif
 
   AppConfig cfg_;
+  alignas(Pet) uint8_t petMemory_[sizeof(Pet)];
   Pet* pet_ = nullptr;
   PowerPolicy policy_;
   OledDisplay display_;
@@ -77,7 +93,10 @@ class NudglingApp {
   RateGate sampleGate_{10}, frameGate_{25}, batteryGate_{30000}, retryGate_{3000};
   PowerMode mode_ = PowerMode::Active;
   bool displayOk_ = false, sensorOk_ = false, usb_ = false;
-  uint8_t sensorErrors_ = 0;
+  uint8_t sensorErrors_ = 0, lowBattery_ = 0;
+  uint8_t tested_ = 0;         // kLightTested, kDeepTested
+  uint8_t sleepFailures_ = 0;  // in a row
+  uint32_t lastSleepFailure_ = 0;
   Mood loggedMood_ = Mood::Idle;
   uint32_t loggedReactions_ = 0;
 #ifndef NUDGLING_NO_CONSOLE

@@ -79,8 +79,7 @@ bool Lis3dh::configure() {
   ok = write(TIME_LIMIT, 8) && ok;                                        // over within 20 ms
   ok = write(TIME_LATENCY, 20) && ok;                                     // then ignore 50 ms of ringing
   uint8_t discard;
-  read(CLICK_SRC, &discard, 1);
-  return ok;
+  return read(CLICK_SRC, &discard, 1) && ok;
 }
 
 bool Lis3dh::read(Accel& out) {
@@ -99,6 +98,7 @@ bool Lis3dh::tapped() {
 bool Lis3dh::armWake(float wakeG) {
   if (!addr_) return false;
   bool ok = write(CLICK_CFG, 0x00);
+  ok = write(CTRL_REG6, 0x00) && ok;  // interrupts active high
   ok = write(CTRL_REG1, 0x3F) && ok;  // 25 Hz, low-power mode
   ok = write(CTRL_REG4, 0x80) && ok;  // +/-2 g
   ok = write(CTRL_REG2, 0x01) && ok;  // high-pass filter for interrupt 1: removes gravity
@@ -108,10 +108,18 @@ bool Lis3dh::armWake(float wakeG) {
   ok = write(CTRL_REG3, 0x40) && ok;  // route interrupt 1 to the INT1 pin
   delay(90);                          // let the new rate settle: two samples at 25 Hz
   uint8_t discard;
-  read(REFERENCE, &discard, 1);      // zero the high-pass filter at the current position
-  ok = write(INT1_CFG, 0x2A) && ok;  // any axis above threshold
-  read(INT1_SRC, &discard, 1);
-  return ok;
+  ok = read(REFERENCE, &discard, 1) && ok;  // zero the high-pass filter at the current position
+  ok = write(INT1_CFG, 0x2A) && ok;         // any axis above threshold
+  ok = read(INT1_SRC, &discard, 1) && ok;
+  // Trust, but verify: these two registers decide whether anything can wake the ESP32.
+  uint8_t route = 0, config = 0;
+  ok = read(CTRL_REG3, &route, 1) && read(INT1_CFG, &config, 1) && ok;
+  return ok && route == 0x40 && config == 0x2A;
+}
+
+bool Lis3dh::driveInt1(bool high) {
+  // With no interrupt pending, INT1 rests at its inactive level, so changing the polarity moves it.
+  return addr_ && write(CTRL_REG6, high ? 0x02 : 0x00);
 }
 
 }  // namespace nudgling

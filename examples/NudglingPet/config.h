@@ -1,5 +1,5 @@
 // Everything you are likely to change is in this file.
-// The defaults match docs/build-guide.md and hardware/wiring.md.
+// The defaults match docs/build-guide.md and hardware/README.md.
 #pragma once
 #include <Nudgling.h>
 
@@ -51,5 +51,8 @@ inline nudgling::AppConfig nudglingConfig() {
   c.power.displayOffAfterMs = 25 * 1000;      // after falling asleep
   c.power.deepSleepAfterMs = 10 * 60 * 1000;  // after falling asleep
   c.stayAwakeOnUsb = true;                    // keeps the serial port alive during development
+  // The pet does not really sleep until you have typed "waketest" and it has woken up when you
+  // moved it. Until then only the screen switches off. Leave this on unless you know why not.
+  c.requireWakeTest = true;
   return c;
 }
