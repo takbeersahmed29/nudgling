@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudgling simulator</title>
+<meta name="description" content="Play with Nudgling, an open-source desk companion with animated eyes, in your browser. Runs the same C++ as the firmware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='3' width='44' height='42' rx='13' fill='%23f2ab27'/%3E%3Crect x='7' y='11' width='34' height='24' rx='7' fill='%230b0c14'/%3E%3Crect x='13' y='19' width='8' height='9' rx='2.5' fill='%23fff'/%3E%3Crect x='26' y='15' width='9' height='15' rx='3.2' fill='%23fff'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://github.com/takbeersahmed29/nudgling">
+    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="2" y="3" width="44" height="42" rx="13" fill="var(--body)"/><rect x="7" y="11" width="34" height="24" rx="7" fill="#0b0c14"/><rect x="13" y="19" width="8" height="9" rx="2.5" fill="#fff"/><rect x="26" y="15" width="9" height="15" rx="3.2" fill="#fff"/></svg>
+    <span>Nudgling</span></a>
+  <nav><a href="https://github.com/takbeersahmed29/nudgling/blob/main/docs/build-guide.md">Build one</a><a href="https://github.com/takbeersahmed29/nudgling">Source</a></nav>
+</header>
+
+<main>
+  <section class="stage" aria-label="The pet">
+    <div class="desk" id="desk">
+      <div class="shadow" id="shadow"></div>
+      <div class="pet" id="pet">
+        <div class="visor"><canvas id="oled" width="640" height="320" role="img" aria-label="Animated eyes"></canvas></div>
+      </div>
+      <p class="hint" id="hint">Tap it. Drag it. Shake it.</p>
+    </div>
+    <dl class="readout">
+      <div><dt>Mood</dt><dd id="mood">idle</dd></div>
+      <div><dt>Face</dt><dd id="face">neutral</dd></div>
+      <div><dt>Felt</dt><dd id="felt" aria-live="polite">nothing yet</dd></div>
+    </dl>
+    <figure class="trace">
+      <canvas id="trace" width="900" height="150" role="img" aria-label="Simulated accelerometer signal"></canvas>
+      <figcaption><span class="k x">x</span><span class="k y">y</span><span class="k z">z</span> What its accelerometer feels, last 6 seconds, ±2.5 g</figcaption>
+    </figure>
+  </section>
+
+  <section class="panel" aria-label="Controls">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-play" aria-controls="p-play" aria-selected="true">Play</button>
+      <button role="tab" id="t-faces" aria-controls="p-faces" aria-selected="false" tabindex="-1">Faces</button>
+      <button role="tab" id="t-eyes" aria-controls="p-eyes" aria-selected="false" tabindex="-1">Eyes</button>
+      <button role="tab" id="t-maker" aria-controls="p-maker" aria-selected="false" tabindex="-1">Face maker</button>
+    </div>
+
+    <div role="tabpanel" id="p-play" aria-labelledby="t-play">
+      <h2>Do something to it</h2>
+      <div class="grid three" id="actions">
+        <button data-do="tap">Tap</button><button data-do="double">Double tap</button><button data-do="shake">Shake</button>
+        <button data-do="pickup">Pick up</button><button data-do="flip">Turn over</button><button data-do="sleep" id="sleepBtn">Put to sleep</button>
+      </div>
+      <label class="slider"><span>Tilt sideways</span><input type="range" id="tilt" min="-60" max="60" value="0"><output id="tiltOut">0°</output></label>
+      <label class="slider"><span>Tilt forwards</span><input type="range" id="pitch" min="-60" max="60" value="0"><output id="pitchOut">0°</output></label>
+      <button class="quiet" id="phone" hidden>Use this phone's motion sensor</button>
+
+      <h2>Personality</h2>
+      <div class="grid two" id="who" role="radiogroup" aria-label="Personality">
+        <button role="radio" aria-checked="true" data-who="0"><b>Sunny</b><small>friendly and curious</small></button>
+        <button role="radio" aria-checked="false" data-who="1"><b>Grumpy</b><small>tolerates you</small></button>
+        <button role="radio" aria-checked="false" data-who="2"><b>Shy</b><small>easily startled</small></button>
+        <button role="radio" aria-checked="false" data-who="3"><b>Zoomy</b><small>too much coffee</small></button>
+      </div>
+      <label class="slider"><span>Falls asleep after</span><input type="range" id="sleepAfter" min="10" max="180" step="5" value="90"><output id="sleepOut">90 s</output></label>
+    </div>
+
+    <div role="tabpanel" id="p-faces" aria-labelledby="t-faces" hidden>
+      <h2>Show a face</h2>
+      <p>Pick one to hold it. Pick it again to let the pet decide for itself.</p>
+      <div class="faces" id="faces"></div>
+      <h2>Blink</h2>
+      <div class="grid three"><button data-blink="0">Left</button><button data-blink="2">Both</button><button data-blink="1">Right</button></div>
+    </div>
+
+    <div role="tabpanel" id="p-eyes" aria-labelledby="t-eyes" hidden>
+      <h2>Eye shape</h2>
+      <div id="eyeSliders"></div>
+      <button class="quiet" id="eyeReset">Reset</button>
+      <h2>Screen</h2>
+      <div class="grid three" id="tint" role="radiogroup" aria-label="Screen colour">
+        <button role="radio" aria-checked="true" data-tint="white">White</button><button role="radio" aria-checked="false" data-tint="blue">Blue</button><button role="radio" aria-checked="false" data-tint="split">Yellow + blue</button>
+      </div>
+      <label class="check"><input type="checkbox" id="grid" checked> Show the real 128 × 64 pixels</label>
+      <p>Many cheap 0.96 inch displays are yellow at the top and blue below. The split look shows what that does to the eyes.</p>
+    </div>
+
+    <div role="tabpanel" id="p-maker" aria-labelledby="t-maker" hidden>
+      <h2>Make your own face</h2>
+      <div class="row"><label>Name <input id="mName" value="suspicious" maxlength="24" autocomplete="off"></label>
+      <label>Start from <select id="mFrom"></select></label></div>
+      <div class="grid three" id="mEye" role="radiogroup" aria-label="Which eye to edit">
+        <button role="radio" aria-checked="true" data-eye="both">Both eyes</button><button role="radio" aria-checked="false" data-eye="0">Left eye</button><button role="radio" aria-checked="false" data-eye="1">Right eye</button>
+      </div>
+      <div id="mSliders"></div>
+      <h2>Paste into your sketch</h2>
+      <pre id="code" tabindex="0"></pre>
+      <button id="copy">Copy code</button>
+      <p>Like it? <a href="https://github.com/takbeersahmed29/nudgling/blob/main/CONTRIBUTING.md">Send it in as a new built-in face.</a></p>
+    </div>
+  </section>
+</main>
+<footer>This page runs the firmware's own C++ for the eyes, motion detection and personality, compiled to WebAssembly. The hand movements are synthetic, so it does not show how a real build performs.</footer>
+<script type="module">/*JS*/</script>
+</body>
+</html>
