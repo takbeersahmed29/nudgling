@@ -25,6 +25,8 @@ main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr
 #oled { width: 256px; height: 128px; pointer-events: none; }
 .shadow { position: absolute; left: 50%; top: 358px; width: 290px; height: 22px; margin-left: -145px; border-radius: 50%; background: #0b0c14; opacity: .28; }
 .hint { position: absolute; inset: auto 0 12px; margin: 0; text-align: center; color: var(--ink); }
+.note { margin: 6px 0 0; font-size: .9rem; opacity: .85; }
+.note:empty { display: none; }
 
 .readout { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; margin: 16px 0 10px; }
 .readout dt { color: var(--soft); font-size: .85rem; }

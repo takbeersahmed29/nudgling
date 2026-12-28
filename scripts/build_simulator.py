@@ -28,9 +28,9 @@ def build_wasm():
 def bundle(wasm):
     html = (SRC / "index.html").read_text()
     css = (SRC / "style.css").read_text()
-    engine = re.sub(r"^export ", "", (SRC / "engine.js").read_text(), flags=re.M)
+    modules = "\n".join(re.sub(r"^export ", "", (SRC / f).read_text(), flags=re.M) for f in ("engine.js", "motion-sensor.js"))
     ui = re.sub(r"^import .*?;\n", "", (SRC / "ui.js").read_text(), flags=re.M | re.S)
-    js = f'const WASM = "{base64.b64encode(wasm).decode()}";\n{engine}\n{ui}'
+    js = f'const WASM = "{base64.b64encode(wasm).decode()}";\n{modules}\n{ui}'
     for old, new in (("/*CSS*/", css), ("/*JS*/", js)):
         assert html.count(old) == 1, old
         html = html.replace(old, new)

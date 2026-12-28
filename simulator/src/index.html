@@ -52,7 +52,8 @@
       </div>
       <label class="slider"><span>Tilt sideways</span><input type="range" id="tilt" min="-60" max="60" value="0"><output id="tiltOut">0°</output></label>
       <label class="slider"><span>Tilt forwards</span><input type="range" id="pitch" min="-60" max="60" value="0"><output id="pitchOut">0°</output></label>
-      <button class="quiet" id="phone" hidden>Use this phone's motion sensor</button>
+      <button class="quiet" id="phone" aria-pressed="false" hidden>Use this phone's motion sensor</button>
+      <p class="note" id="phoneNote" role="status"></p>
 
       <h2>Personality</h2>
       <div class="grid two" id="who" role="radiogroup" aria-label="Personality">

@@ -16,7 +16,10 @@ const start = async () => {
   return s;
 };
 
-test("browser and native builds draw the same frames", { skip: !existsSync(root + "build/tests/parity") }, async () => {
+// Fails, rather than skips, when the native program is missing: a skipped comparison looks like a
+// passed one. To leave it out on purpose, set SKIP_PARITY=1. That is not possible in CI.
+test("browser and native builds draw the same frames", { skip: !!process.env.SKIP_PARITY && !process.env.CI }, async () => {
+  assert.ok(existsSync(root + "build/tests/parity"), "build it first: cmake -S tests -B build/tests && cmake --build build/tests");
   const native = execFileSync(root + "build/tests/parity", { maxBuffer: 1e8 }).toString().trim().split("\n");
   const core = await loadCore(wasm);
   core.init(1234);

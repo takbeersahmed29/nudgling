@@ -27,6 +27,44 @@ def check(what, ok, detail=""):
     passed += 1
 
 
+def phone_sensor(browser, url, problems):
+    """The motion sensor button, on emulated phones that send their own events."""
+    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
+    for name, agent, sign in (("Android", None, 1), ("iPhone", iphone, -1)):
+        context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, user_agent=agent)
+        page = context.new_page()
+        page.on("pageerror", lambda e: problems.append(str(e)))
+        page.add_init_script("""
+            window.live = 0;
+            const add = window.addEventListener, remove = window.removeEventListener;
+            window.addEventListener = function (t, ...a) { if (t === "devicemotion") live++; return add.call(this, t, ...a); };
+            window.removeEventListener = function (t, ...a) { if (t === "devicemotion" && live) live--; return remove.call(this, t, ...a); };
+            window.move = (g) => dispatchEvent(new DeviceMotionEvent("devicemotion", {accelerationIncludingGravity: {x: 0, y: g * 9.81, z: 0}}));
+            DeviceMotionEvent.requestPermission = async () => "granted";
+        """)
+        page.goto(url)
+        page.wait_for_selector("html[data-ready]")
+        button = page.locator("#phone")
+        for i in range(3):
+            button.tap()
+            page.wait_for_function("live > 0")
+            page.evaluate(f"move({sign})")
+            check(f"{name}: the pet feels the phone, round {i + 1}", page.evaluate("Math.abs(nudgling.external?.y - 1) < 1e-9 && live === 1"))
+            button.tap()
+            page.evaluate(f"move({sign})")
+            check(f"{name}: off means off, round {i + 1}", page.evaluate("nudgling.external === null && live === 0"))
+        check(f"{name}: the button shows its state", button.get_attribute("aria-pressed") == "false" and "Use this" in button.inner_text())
+        page.evaluate("DeviceMotionEvent.requestPermission = async () => 'denied'")
+        button.tap()
+        page.wait_for_function("document.querySelector('#phoneNote').textContent.includes('refused')")
+        check(f"{name}: a refusal is explained", page.evaluate("live === 0"))
+        page.evaluate("DeviceMotionEvent.requestPermission = async () => 'granted'")
+        button.tap()
+        page.wait_for_function("document.querySelector('#phoneNote').textContent.includes('No readings')", timeout=8000)
+        check(f"{name}: a silent sensor is noticed", page.evaluate("live === 0 && nudgling.external === null"))
+        context.close()
+
+
 def main():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT / "simulator/dist")
     handler.log_message = lambda *a: None
@@ -133,6 +171,9 @@ def main():
                 page.click("#" + tab)
                 over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
                 check(f"no sideways scrolling at {w} px, {tab}", over <= 0, str(over))
+
+        phone_sensor(browser, url, problems)
+        page.bring_to_front()
 
         fps = page.evaluate("""() => new Promise(r => {let n=0; const t=performance.now();
             const f=()=>{n++; performance.now()-t<2000?requestAnimationFrame(f):r(n/2)}; f()})""")

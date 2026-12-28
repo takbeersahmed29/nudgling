@@ -1,3 +1,4 @@
+import { PhoneMotion } from "./motion-sensor.js";
 import { loadCore, Simulator, pixel, SHAPE_FIELDS, EXTRA_FIELDS, toCpp } from "./engine.js";
 // Page behaviour: draws the framebuffer, turns pointer movement into acceleration, wires up controls.
 // SPDX-License-Identifier: MIT
@@ -131,20 +132,19 @@ for (const [id, key] of [["tilt", "roll"], ["pitch", "pitch"]])
   });
 
 // Phones can feed their own sensor straight into the pet.
-if (window.DeviceMotionEvent && matchMedia("(pointer: coarse)").matches) {
-  $("phone").hidden = false;
-  $("phone").addEventListener("click", async () => {
-    if (sim.external) { sim.external = null; $("phone").textContent = "Use this phone's motion sensor"; return; }
-    const apple = typeof DeviceMotionEvent.requestPermission === "function"; // iOS reports the opposite sign
-    if (apple && (await DeviceMotionEvent.requestPermission()) !== "granted") return;
-    const s = (apple ? -1 : 1) / STANDARD_G;
-    addEventListener("devicemotion", (e) => {
-      const a = e.accelerationIncludingGravity;
-      if (a?.x != null && $("phone").dataset.on) sim.external = { x: a.x * s, y: a.y * s, z: a.z * s };
-    });
-    $("phone").dataset.on = "1";
-    $("phone").textContent = "Stop using the motion sensor";
+if (PhoneMotion.available() && matchMedia("(pointer: coarse)").matches) {
+  const phone = new PhoneMotion({
+    onReading: (g) => (sim.external = g),
+    onState: (state, message) => {
+      const active = state !== "off";
+      $("phone").textContent = active ? "Stop using the motion sensor" : "Use this phone's motion sensor";
+      $("phone").setAttribute("aria-pressed", active);
+      $("phoneNote").textContent = state === "waiting" ? "Waiting for the sensor…" : message;
+    },
   });
+  $("phone").hidden = false;
+  $("phone").addEventListener("click", () => phone.toggle());
+  addEventListener("pagehide", () => phone.stop());
 }
 
 // ---------------------------------------------------------------- tabs
