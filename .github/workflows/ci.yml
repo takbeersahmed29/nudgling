@@ -15,9 +15,11 @@ jobs:
     name: Unit tests and formatting
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cmake -S tests -B build/tests && cmake --build build/tests -j
       - run: ./build/tests/nudgling_tests
+      - name: Application and drivers on a simulated board
+        run: ./build/tests/nudgling_app_tests
       - name: Check formatting
         run: |
           pip install clang-format==18.1.8
@@ -28,10 +30,10 @@ jobs:
     name: Firmware and examples (ESP32-C3)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.platformio
           key: pio-${{ hashFiles('platformio.ini') }}
@@ -46,7 +48,7 @@ jobs:
           curl -sSfL -o qemu.tar.xz https://github.com/espressif/qemu/releases/download/esp-develop-9.2.2-20260417/qemu-riscv32-softmmu-esp_develop_9.2.2_20260417-x86_64-linux-gnu.tar.xz
           tar xf qemu.tar.xz
           python scripts/qemu_smoke_test.py ./qemu/bin/qemu-system-riscv32
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nudgling-firmware
           path: .pio/build/pet/firmware.bin
@@ -55,33 +57,52 @@ jobs:
     name: Simulator
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: {node-version: 22}
-      - run: pip install ziglang==0.13.0 playwright==1.49.1 && playwright install --with-deps chromium
+      - run: pip install ziglang==0.13.0 playwright==1.63.0 && playwright install --with-deps chromium
       - run: cmake -S tests -B build/tests && cmake --build build/tests -j
       - run: python scripts/build_simulator.py
-      - run: node --test tests/simulator/*.mjs
+      - name: Core, phone sensor, and comparison with the native build
+        run: |
+          test -x build/tests/parity
+          node --test tests/simulator/*.mjs
       - run: python tests/simulator/test_page.py
 
   docs:
     name: Documentation
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/check_docs.py
+      - name: Test the checker itself, also in an unpacked ZIP
+        run: python3 tests/test_scripts.py
       - name: Try the web links (for information, some sites refuse robots)
         run: python3 scripts/check_docs.py --external
 
-  enclosure:
-    name: Enclosure fit checks
+  hardware:
+    name: Schematics and electrical rules
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - run: python3 hardware/check_design.py
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends kicad
+      - name: Read the netlists back from KiCad
+        run: python3 hardware/make_schematics.py --check
+
+  enclosure:
+    name: Enclosure fit and slicing
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: sudo apt-get update -q && sudo apt-get install -yq libgl1
       - run: pip install -r enclosure/cad/requirements.txt
       - run: python enclosure/cad/build.py --check
+      - name: Slice every part
+        run: |
+          sudo apt-get install -yq --no-install-recommends prusa-slicer
+          python enclosure/cad/slice_check.py
