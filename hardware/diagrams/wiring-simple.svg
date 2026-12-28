@@ -158,13 +158,13 @@
 <rect x="375" y="58" width="80" height="26" rx="8" fill="#c9cddd"/><text x="415" y="77" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>
 <rect x="690" y="562" width="80" height="26" rx="8" fill="#c9cddd"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>
 <path d="M725 112H785" stroke="#23263d" stroke-width="16" stroke-linecap="round"/><circle cx="780" cy="112" r="11" fill="#f2ab27"/>
-<rect x="1030" y="100" width="9" height="50" fill="#d5d8e6"/><text x="995" y="180" font-size="16" text-anchor="middle" fill="#1c1f36">stripe towards the ESP32</text>
+<rect x="1030" y="100" width="9" height="50" fill="#d5d8e6"/><text x="995" y="176" font-size="16" text-anchor="middle" fill="#1c1f36">stripe towards the ESP32</text>
 <text x="610.0" y="111" font-size="16" fill="#e8820c" text-anchor="middle" font-weight="700">3.0 to 4.5 V</text>
 <text x="880.0" y="111" font-size="16" fill="#e8820c" text-anchor="middle" font-weight="700"></text>
 <text x="1438" y="357" font-size="18" fill="#d3341a" text-anchor="start" font-weight="700">3V3</text>
 <text x="1438" y="402" font-size="18" fill="#23263d" text-anchor="start" font-weight="700">GND</text>
 <text x="430" y="430" font-size="17" fill="#2f62d9" text-anchor="start" font-weight="700">SDA</text>
 <text x="430" y="470" font-size="17" fill="#c99a00" text-anchor="start" font-weight="700">SCL</text>
-<text x="1030" y="510" font-size="17" fill="#1d8a5b" text-anchor="start" font-weight="700">INT1</text>
+<text x="1060" y="510" font-size="17" fill="#1d8a5b" text-anchor="start" font-weight="700">INT1</text>
 <text x="1376" y="379" font-size="16" fill="#1c1f36" text-anchor="start" font-weight="400">10 µF</text>
 </svg>

@@ -7,9 +7,9 @@ from design import VERSIONS
 
 OUT = pathlib.Path(__file__).resolve().parent / "diagrams"
 W, H = 1500, 960
-RED, ORANGE, BLACK, BLUE, YELLOW, GREEN = "#d3341a", "#e8820c", "#23263d", "#2f62d9", "#c99a00", "#1d8a5b"
+RED, ORANGE, BLACK, BLUE, YELLOW, GREEN, GREY = "#d3341a", "#e8820c", "#23263d", "#2f62d9", "#c99a00", "#1d8a5b", "#7a5bb5"
 STYLE = {"BAT+": (ORANGE, "battery +"), "LOAD": (ORANGE, "3.0 to 4.5 V"), "SWITCHED": (ORANGE, "3.0 to 4.5 V, switched"),
-         "3V3_REG": (RED, "3.3 V"), "+5V_IN": (ORANGE, ""), "+3V3": (RED, "3.3 V"), "GND": (BLACK, "ground"),
+         "BOOST_5V": (ORANGE, "about 5 V"), "+5V_IN": (ORANGE, ""), "EN": (GREY, "EN"), "+3V3": (RED, "3.3 V"), "GND": (BLACK, "ground"),
          "SDA": (BLUE, "SDA"), "SCL": (YELLOW, "SCL"), "INT1": (GREEN, "INT1")}
 RAIL_3V3, RAIL_GND, BUS_SDA, BUS_SCL, BUS_INT = 350, 395, 440, 480, 520
 
@@ -28,13 +28,14 @@ def boards(version):
         "U5": (1080, 590, 380, 230, "#1f3f9e", ["LIS3DH", "motion sensor"],
                {n: (1125 + i * 65, 590, "b") for i, n in enumerate(["VCC", "GND", "SCL", "SDA", "INT1"])}),
     }
-    if version == "regulated":
-        b["U2"] = (640, 70, 230, 190, "#6b2166", ["TPS63900", "regulator", "set to 3.3 V"],
-                   {"VIN": (640, 125, "r"), "GND": (640, 165, "r"), "VOUT": (870, 125, "l"), "GND2": (870, 165, "l")})
-        b["SW1"] = (980, 85, 150, 80, "#5c6079", ["power switch"], {"COM": (980, 125, "r"), "ON": (1130, 125, "l")})
+    if version == "boost":
+        b["U2"] = (640, 70, 230, 190, "#6b2166", ["MiniBoost 5 V", "Adafruit 4654"],
+                   {"VIN": (640, 125, "r"), "GND": (640, 165, "r"), "5V": (870, 125, "l"), "EN": (870, 195, "l")})
+        b["D1"] = (950, 100, 130, 50, "#3a3d52", ["1N4007"], {"A": (950, 125, "r"), "K": (1080, 125, "l")})
+        b["SW1"] = (950, 200, 150, 80, "#5c6079", ["power switch"], {"COM": (950, 240, "r"), "T": (1100, 240, "l")})
     else:
-        b["SW1"] = (680, 85, 150, 80, "#5c6079", ["power switch"], {"COM": (680, 125, "r"), "ON": (830, 125, "l")})
-        b["D1"] = (930, 100, 130, 50, "#3a3d52", ["1N5817"], {"A": (930, 125, "r"), "K": (1060, 125, "l")})
+        b["SW1"] = (680, 85, 150, 80, "#5c6079", ["power switch"], {"COM": (680, 125, "r"), "T": (830, 125, "l")})
+        b["D2"] = (930, 100, 130, 50, "#3a3d52", ["1N5817"], {"A": (930, 125, "r"), "K": (1060, 125, "l")})
     return b
 
 
@@ -54,7 +55,7 @@ def draw(version, nets):
         s.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
 
     # Straight runs between neighbouring parts.
-    for net in ("BAT+", "LOAD", "3V3_REG", "SWITCHED"):
+    for net in ("BAT+", "LOAD", "BOOST_5V", "SWITCHED"):
         if net in nets:
             a, z = (where[e] for e in nets[net])
             path([a, z], net)
@@ -62,9 +63,14 @@ def draw(version, nets):
             if a[0] + 95 < z[0]:
                 text((a[0] + z[0]) / 2, a[1] - 14, STYLE[net][1] if len(STYLE[net][1]) < 14 else "", 16, STYLE[net][0], "middle", 700)
     if "+5V_IN" in nets:
-        a, z = where[("D1", "K")], where[("U3", "5V")]
-        path([a, (1100, a[1]), (1100, 300), (1040, 300), (1040, z[1]), z], "+5V_IN")
+        a, z = where[nets["+5V_IN"][0]], where[("U3", "5V")]
+        x, y = (1190, 312) if version == "boost" else (1100, 300)
+        path([a, (x, a[1]), (x, y), (1040, y), (1040, z[1]), z], "+5V_IN")
         done.update(("+5V_IN", *e) for e in nets["+5V_IN"])
+    if "EN" in nets:
+        a, z = where[("U2", "EN")], where[("SW1", "COM")]
+        path([a, (910, a[1]), (910, z[1]), z], "EN")
+        done.update(("EN", *e) for e in nets["EN"])
 
     # Rails and buses.
     def rail(net, y, taps, x0=None, x1=None):
@@ -85,10 +91,10 @@ def draw(version, nets):
             px, py = where[e]
             if e in route:
                 taps.append([(px, py), (route[e], py), (route[e], y)])
-            elif e == ("SW1", "ON"):
-                taps.append([(px, py), (1190, py), (1190, y)])
+            elif e == ("SW1", "T"):
+                taps.append([(px, py), (1140, py), (1140, y)])
             elif py < RAIL_3V3 and e[0] != "SW1":           # ground pins of the power parts
-                side = 1 if e in (("BT1", "-"), ("U1", "LOAD-"), ("U2", "GND2")) else -1
+                side = 1 if e in (("BT1", "-"), ("U1", "LOAD-")) else -1
                 off = 24 if e != ("BT1", "-") else 30
                 taps.append([(px, py), (px + side * off, py), (px + side * off, y)])
             else:
@@ -97,7 +103,7 @@ def draw(version, nets):
         if net in ("+3V3", "GND"):
             text(1438, y + 7, "3V3" if net == "+3V3" else "GND", 18, STYLE[net][0], "start", 700)
         else:
-            text(430, y - 10, STYLE[net][1], 17, STYLE[net][0], "start", 700) if net != "INT1" else text(1030, y - 10, "INT1", 17, GREEN, "start", 700)
+            text(430, y - 10, STYLE[net][1], 17, STYLE[net][0], "start", 700) if net != "INT1" else text(1060, y - 10, "INT1", 17, GREEN, "start", 700)
     # Capacitor across the rails.
     wires.append(f'<g stroke="{BLACK}" stroke-width="4"><path d="M1350 {RAIL_3V3}V366M1350 {RAIL_GND}V379" /><path d="M1334 366H1366M1334 379H1366"/></g>')
     text(1376, 379, "10 µF", 16)
@@ -111,23 +117,26 @@ def draw(version, nets):
         dark = ref != "BT1"
         ink = "#ffffff" if dark else "#1c1f36"
         top.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{fill}"/>')
-        cy = {"U3": y + 165, "U4": y + 130, "U5": y + 135, "SW1": y + 72, "D1": y + 31, "BT1": y + 45, "U1": y + 135, "U2": y + 135}[ref]
+        cy = {"U3": y + 165, "U4": y + 130, "U5": y + 135, "SW1": y + 72, "D1": y + 31, "D2": y + 31, "BT1": y + 45, "U1": y + 135, "U2": y + 152}[ref]
         cx = x + w / 2 - (14 if ref == "BT1" else 0)
         for i, t in enumerate(title):
-            size = {"SW1": 16, "D1": 17}.get(ref, 21 if i == 0 or ref in ("U3", "U2", "U5", "BT1") else 16)
+            size = {"SW1": 16, "D1": 17, "D2": 17}.get(ref, 21 if i == 0 or ref in ("U3", "U2", "U5", "BT1") else 16)
             top.append(f'<text x="{cx}" y="{cy + i * 25}" font-size="{size}" fill="{ink}" text-anchor="middle" font-weight="{700 if i == 0 else 400}">{t}</text>')
         for p, (px, py, side) in pins.items():
             used = any((ref, p) in e for e in nets.values())
             top.append(f'<circle cx="{px}" cy="{py}" r="8" fill="{"#f2ab27" if used else "#8d92ab"}" stroke="#fff" stroke-width="2"/>')
-            lab = {"GND2": "GND", "COM": "", "ON": "", "A": "", "K": ""}.get(p, p)
+            lab = {"COM": "", "T": "", "A": "", "K": ""}.get(p, p)
             if lab:
                 dx, dy, an = {"l": (-16, 6, "end"), "r": (16, 6, "start"), "b": (0, 32, "middle")}[side]
                 top.append(f'<text x="{px + dx}" y="{py + dy}" font-size="17" fill="{ink}" fill-opacity="{1 if used else .55}" text-anchor="{an}" font-weight="700">{lab}</text>')
     top.append('<rect x="375" y="58" width="80" height="26" rx="8" fill="#c9cddd"/><text x="415" y="77" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>')
     top.append('<rect x="690" y="562" width="80" height="26" rx="8" fill="#c9cddd"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>')
-    top.append(f'<path d="M{b["SW1"][0] + 45} 112H{b["SW1"][0] + 105}" stroke="#23263d" stroke-width="16" stroke-linecap="round"/><circle cx="{b["SW1"][0] + 100}" cy="112" r="11" fill="#f2ab27"/>')
-    if "D1" in b:
-        top.append('<rect x="1030" y="100" width="9" height="50" fill="#d5d8e6"/><text x="995" y="180" font-size="16" text-anchor="middle" fill="#1c1f36">stripe towards the ESP32</text>')
+    sx, sy = b["SW1"][0], b["SW1"][1] + 27
+    top.append(f'<path d="M{sx + 45} {sy}H{sx + 105}" stroke="#23263d" stroke-width="16" stroke-linecap="round"/><circle cx="{sx + 100}" cy="{sy}" r="11" fill="#f2ab27"/>')
+    dx, dy = next(b[r] for r in ("D1", "D2") if r in b)[:2]
+    top.append(f'<rect x="{dx + 100}" y="{dy}" width="9" height="50" fill="#d5d8e6"/><text x="{dx + 65}" y="{dy + 76}" font-size="16" text-anchor="middle" fill="#1c1f36">stripe towards the ESP32</text>')
+    if version == "boost":
+        top.append('<text x="1025" y="302" font-size="15" text-anchor="middle" fill="#1c1f36">closed = off</text>')
 
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Inter, Helvetica, Arial, sans-serif">'
             f'<title>Nudgling wiring, {version} version</title><rect width="{W}" height="{H}" fill="#f5f6fb"/>'
