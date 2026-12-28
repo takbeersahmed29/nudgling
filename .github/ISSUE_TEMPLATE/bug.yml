@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A bug in the firmware, simulator, wiring, enclosure or documentation
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: "What happened, and what did you expect?"}
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Which part?
+      options: [Firmware on hardware, Simulator, Wiring or power, Enclosure, Documentation, Not sure]
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Your parts
+      description: Board, display, sensor, and power version. Links to the shop pages help.
+  - type: textarea
+    attributes:
+      label: Serial output
+      description: Type "status" in the serial monitor and paste everything from the start.
+      render: text
+  - type: markdown
+    attributes: {value: "Is it about safety, such as heat or a battery? Start the title with **SAFETY**."}

@@ -1,0 +1,26 @@
+name: Build report
+description: You built one, or part of one. Tell us how it went!
+title: "Build report: "
+labels: [build report]
+body:
+  - type: markdown
+    attributes: {value: "Unfinished and failed builds are just as useful. Every report makes the next build easier."}
+  - type: dropdown
+    attributes:
+      label: How far did you get?
+      options: [Eyes on a display, Motion on a breadboard, Running on battery, Finished in the enclosure, Printed parts only]
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "Parts you used, and where you bought them"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "What was wrong, unclear or missing in the guide?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "Settings or dimensions you changed"}
+  - type: textarea
+    attributes: {label: Photos}
+  - type: checkboxes
+    attributes:
+      label: Showcase
+      options: [{label: "You may show my photos in the project's documentation, with credit."}]

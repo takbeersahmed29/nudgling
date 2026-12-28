@@ -1,0 +1,13 @@
+name: Idea
+description: A face, a personality, a feature or a body style
+labels: [idea]
+body:
+  - type: textarea
+    attributes: {label: "What would you like it to do?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "Who would it help, and how?"}
+  - type: checkboxes
+    attributes:
+      label: Would you like to work on it?
+      options: [{label: "Yes, with some pointers"}]
