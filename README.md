@@ -20,8 +20,8 @@ Nudgling is an open-source robot pet for your desk. It has animated OLED eyes an
 - **A reusable eye engine.** 13 expressions, smooth morphing, blinking, winking and independent gaze. No dependencies, no blocking delays.
 - **Motion events from an accelerometer.** Tap, double tap, shake, pick up, put down, tilt and upside down, with filtering and cooldowns.
 - **Personalities as plain tables.** Four are included: sunny, grumpy, shy and zoomy. Writing your own takes about ten lines.
-- **Battery awareness.** It dims, then light-sleeps, then deep-sleeps, and wakes when you move it.
-- **A parametric enclosure** in CadQuery, with STL and STEP files, two styles, and versions for 0.96" and 1.3" displays.
+- **Careful sleep.** It dims, then light-sleeps, then deep-sleeps, and wakes when you move it. It refuses to sleep if it cannot confirm that it would wake up.
+- **A parametric enclosure** in CadQuery, with STL and STEP files, two styles, versions for 0.96" and 1.3" displays, and small prints to test the fit first.
 - **Wiring you can check.** One table generates the schematics and the wiring diagrams, and a test compares it with the firmware.
 
 <p align="center"><img src="assets/expressions.svg" alt="The 13 built-in expressions" width="760"></p>
@@ -33,7 +33,7 @@ Nudgling is an open-source robot pet for your desk. It has animated OLED eyes an
 | Play with it | [Simulator](https://takbeersahmed29.github.io/nudgling/) | A browser |
 | Put the eyes in your own robot | [Eye engine guide](docs/eye-engine.md) | Any board and a 128 x 64 display |
 | Invent a face or a personality | [Customization](docs/customization.md) | A browser, then a text editor |
-| Build the whole pet | [Build guide](docs/build-guide.md) | About $30 to $45 of parts, a soldering iron, a 3D printer |
+| Build the whole pet | [Build guide](docs/build-guide.md) | About $29 to $43 of electronics, a soldering iron, a 3D printer |
 | Help | [Contributing](CONTRIBUTING.md) | Curiosity. Many tasks need no hardware |
 
 ## Eyes in 20 lines
@@ -80,7 +80,7 @@ Every setting is in [`config.h`](examples/NudglingPet/config.h). The serial cons
 
 ## The hardware
 
-An ESP32-C3 SuperMini, a 128 x 64 I2C OLED, a LIS3DH accelerometer, a LiPo battery and an Adafruit bq25185 charger. There are two ways to power it: with a separate 3.3 V regulator, or a [simple version](hardware/README.md) with one fewer board.
+An ESP32-C3 SuperMini, a 128 x 64 I2C OLED, a LIS3DH accelerometer, a LiPo battery and an Adafruit bq25185 charger. A small booster keeps the supply steady as the battery drains. A [simple version](hardware/README.md) without it is there for quick tests.
 
 | | |
 |---|---|

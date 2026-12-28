@@ -36,11 +36,14 @@ Start with `status` in the serial console at 115200 baud. It shows what the pet 
 
 | Problem | Try |
 |---|---|
-| Nothing happens on battery | Measure step by step: battery, LOAD, regulator output, 3.3 pin. The first wrong voltage shows where the fault is. |
-| Works on USB, not on battery | Diode backwards (simple version) or the regulator is switched off (regulated version). |
-| Restarts when the eyes move | Weak supply. Add the 10 µF capacitor and shorten the power wires. |
+| Nothing happens on battery | Measure step by step: battery, LOAD, MiniBoost 5V, the ESP32's 5V pin, its 3.3 pin. The first wrong voltage shows where the fault is. |
+| Works on USB, not on battery | Diode backwards, or the switch holds EN at ground (boost version: closed means off). |
+| Cannot be switched off | Boost version: the wire from EN to the switch, or from the switch to ground, is loose. |
+| Restarts when the eyes move, or as the battery drains | Weak supply. Simple version: recharge, or change to the boost version. Both: check the 10 µF capacitor, and use short, thick power wires. |
 | Red fault light on the charger | Unplug everything. Check the battery's polarity and voltage. |
-| Battery empties during sleep | The red LED on the SuperMini may stay on. See the [battery estimate](../hardware/power-budget.md). |
+| Battery empties during sleep | Type `status`: has the wake test passed? Until then it only switches its screen off. After that, the red LED on the SuperMini is the biggest consumer. See the [battery estimate](../hardware/power-budget.md). |
+| `cannot sleep: ...` | The pet noticed that it might not wake up, and stays awake instead. The message names the cause, usually the INT1 wire. After three failures it stops trying until you restart it. |
+| `sleep is off until you run: waketest` | Normal for a new pet. See [Unlock sleep](build-guide.md#10-unlock-sleep). |
 | Charging stops early | The charger stops after 6 hours. Unplug and replug USB. |
 
 **If anything smells, smokes, swells or gets too hot to touch, disconnect the battery if you safely can, move it away from things that burn, and keep your distance.**

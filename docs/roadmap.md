@@ -5,6 +5,7 @@ No dates, because this is a spare-time project. Order may change with what build
 **0.1 alpha (now).** Everything designed and tested on a computer.
 
 **0.2: the first real one**
+- [ ] The [validation checklist](validation-checklist.md) completed once
 - [ ] Display, sensor and sleep confirmed on hardware
 - [ ] Thresholds tuned from real recordings, and those recordings added as tests
 - [ ] First print, with dimensions corrected

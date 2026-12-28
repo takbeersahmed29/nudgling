@@ -12,7 +12,7 @@ Thank you for helping. You do not need the hardware for most of this, and small 
 | Design a new body style | No, a printer helps | `enclosure/cad/nudgling.py`, see `ears` |
 | Record real shakes, taps and lifts | LIS3DH | Type `stream` in the console and attach the log to an issue |
 | Try the build guide on your parts | Yes | Open a *Build report* issue |
-| Measure real battery current | Yes, and a meter | `hardware/power-budget.md` |
+| Measure voltages, current and fit | Yes, and a meter | [Validation checklist](docs/validation-checklist.md) |
 | Support another display or accelerometer | Yes | `src/drivers/` |
 
 Real recordings and measurements are worth the most right now. The thresholds were chosen without any.
@@ -25,6 +25,7 @@ The core needs only a C++17 compiler and CMake:
 cmake -S tests -B build/tests && cmake --build build/tests
 ./build/tests/nudgling_tests            # everything
 ./build/tests/nudgling_tests motion     # only tests with "motion" in the name
+./build/tests/nudgling_app_tests        # application and drivers on a simulated board
 ```
 
 For the simulator, `pip install ziglang==0.13.0`, then `python scripts/build_simulator.py` and open `simulator/dist/index.html`. For the firmware, install [PlatformIO](https://platformio.org) and run `pio run -e pet`.
@@ -51,8 +52,9 @@ The simulator picks the new face up by itself.
 - Take the time as a parameter. Never call `millis()` in the core.
 - A behaviour change needs a test. A bug fix needs a test that failed before.
 - Format C++ with `clang-format` (the settings are in the repository).
-- Change wiring in `hardware/design.py`, then run the two `make_*.py` scripts. Do not edit the generated diagrams.
-- Change dimensions in `enclosure/cad/params.py`, then run `build.py`. All fit checks must pass.
+- Change wiring in `hardware/design.py`, then run `check_design.py` and the two `make_*.py` scripts. Do not edit the generated diagrams.
+- Change dimensions in `enclosure/cad/params.py`, then run `build.py` and `slice_check.py --write`. All checks must pass.
+- Anything that lets the pet sleep needs a test in `tests/test_app.cpp` for what happens when it fails.
 - Never claim that something works on hardware unless you tried it. Say what you tried it on.
 
 ## Pull requests

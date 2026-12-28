@@ -56,6 +56,8 @@ c.power.allowDeepSleep = false;
 c.power.enabled = false;   // never sleep
 ```
 
+By default, `requireWakeTest` keeps the pet out of light and deep sleep until `waketest` has passed. [Why](architecture.md#when-sleep-is-allowed).
+
 ## Leave things out
 
 Add `-DNUDGLING_NO_LOG` or `-DNUDGLING_NO_CONSOLE` to the build flags. If you only need the eyes, include `NudglingCore.h` instead of `Nudgling.h`.

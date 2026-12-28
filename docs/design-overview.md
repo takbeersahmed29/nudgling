@@ -4,15 +4,15 @@ A short account of what was designed, why, and what remains open.
 
 ## Goal
 
-A small desk companion that seems alive, that a beginner can build for about $40, and that others can reuse in parts.
+A small desk companion that seems alive, that a beginner can build for about $45, and that others can reuse in parts.
 
 | Requirement | Target | Status |
 |---|---|---|
 | Reacts to touch and movement | Six gestures | Works on synthetic signals |
 | Smooth eyes | 30 fps or more | 40 fps set. A full frame takes 26 ms on the bus, by calculation. |
-| Runs on a battery | A week of normal desk use | 15 days estimated, not measured |
-| Wakes when moved | From deep sleep | Implemented, not tested |
-| Printable without supports | 0.4 mm nozzle | Digital overhang check passes |
+| Runs on a battery | A week of normal desk use | Not met on paper: 6 days in the typical case, 50 hours in the pessimistic one. [Estimate](../hardware/power-budget.md). |
+| Wakes when moved | From deep sleep | Implemented and tested against a simulated board, not on hardware. Locked until each builder has tested it. |
+| Printable without supports | 0.4 mm nozzle | PrusaSlicer finds no need for them. Not printed. |
 | Fits in a hand | Under 60 mm | 54 x 49 x 53 mm |
 | Developed without hardware | Same code everywhere | Done |
 
@@ -26,9 +26,9 @@ A small desk companion that seems alive, that a beginner can build for about $40
 
 **Hardware tap detection.** A tap lasts a few milliseconds and would fall between 100 Hz samples. The sensor's own click engine runs at 400 Hz.
 
-**Switch after the regulator.** Moving it prevented back-feeding while programming. [Details](../hardware/README.md#design-notes).
+**5 V booster instead of a 3.3 V regulator.** Feeding the SuperMini's 5V pin costs battery life, because the voltage is converted twice. But then there is only ever one source of 3.3 V, and a diode keeps USB out of the battery side whatever the switch does. The earlier design was more efficient, but it relied on the builder to switch off before plugging in USB. [Details](../hardware/README.md#power-in-detail).
 
-**Two power designs.** The TPS63900 suits the sleep current, but its breakout is hard to buy, and its 400 mA is below Espressif's guidance for radio use. The diode version is cheaper and more forgiving, but it leaves some of the battery unused.
+**Sleep has to be earned.** Sleeping is the one thing that can make the pet look dead. So the firmware checks the INT1 wire electrically before every sleep, refuses if anything cannot be confirmed, and stays out of hardware sleep until the builder has shown once that moving the pet wakes it.
 
 **Boards in slots.** Slots with a constant cross-section print without supports, avoid screws above the battery, and accept boards without mounting holes. A keeper bar takes the push of a USB plug.
 
@@ -39,7 +39,18 @@ A small desk companion that seems alive, that a beginner can build for about $40
 - The screw holes broke through the plate's rounded corners.
 - The battery could slide forward. It now has a stop.
 - The engraved labels used an installed font, so the part differed between computers. GitHub's check failed, and the labels became drawn icons.
+- A slicer still wanted supports under four 45 degree surfaces that the geometry check had accepted. They are steeper now.
 - In the emulator, a missing sensor filled the log with driver errors. The firmware now asks politely first.
+
+## What an outside review caught
+
+An independent audit of the first version compiled and tested it, and still found real problems. All were reproduced before they were fixed, and each has a regression test.
+
+- After an unexpected wake-up, the firmware went to deep sleep even when that was forbidden. With a loose INT1 wire, it could sleep with nothing able to wake it.
+- A second tap could erase the first if samples arrived late.
+- In the simulator, the phone's motion sensor switched itself back on. Fixing it uncovered another fault: on newer Android browsers, up and down were swapped.
+- The power design was weaker than its description. The simple version loses voltage in two diodes, not one, and leaves the ESP32's range earlier than stated.
+- The battery estimate gave single, hopeful numbers. The documentation check could pass without checking anything.
 
 ## Limits
 
@@ -61,4 +72,4 @@ The idea of telling an SSD1306 from an SH1106 by its status register comes from 
 
 ## Sources
 
-[ESP32-C3 datasheet](https://documentation.espressif.com/esp32-c3_datasheet_en.html) · [ESP32-C3 hardware design guidelines](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c3/index.html) · [ESP-IDF sleep modes](https://docs.espressif.com/projects/esp-idf/en/v5.0.3/esp32c3/api-reference/system/sleep_modes.html) · [LIS3DH](https://www.st.com/en/mems-and-sensors/lis3dh.html) · [TPS63900](https://www.ti.com/product/TPS63900) · [BQ25185](https://www.ti.com/product/BQ25185) · [Adafruit 6091 guide](https://learn.adafruit.com/adafruit-bq25185-usb-dc-solar-lithium-ion-polymer-charger) and [board files](https://github.com/adafruit/Adafruit-bq25185-Charger-Breakout-PCB)
+[ESP32-C3 datasheet](https://documentation.espressif.com/esp32-c3_datasheet_en.html) · [ESP32-C3 hardware design guidelines](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c3/index.html) · [ESP-IDF sleep modes](https://docs.espressif.com/projects/esp-idf/en/v5.0.3/esp32c3/api-reference/system/sleep_modes.html) · [LIS3DH](https://www.st.com/en/mems-and-sensors/lis3dh.html) · [TPS61023](https://www.ti.com/product/TPS61023) · [BQ25185](https://www.ti.com/product/BQ25185) · [Adafruit 6091 guide](https://learn.adafruit.com/adafruit-bq25185-usb-dc-solar-lithium-ion-polymer-charger) and [board files](https://github.com/adafruit/Adafruit-bq25185-Charger-Breakout-PCB)

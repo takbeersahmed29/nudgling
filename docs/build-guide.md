@@ -5,15 +5,15 @@ From a pile of parts to a finished pet, in small steps that you can check. No ex
 > [!WARNING]
 > **You would be one of the first.** This guide was written from datasheets, code and CAD, without a finished unit. Steps marked 🖥️ were verified on a computer. Steps marked 🔧 have not been tried on hardware. Please report what happens in a [build report](https://github.com/takbeersahmed29/nudgling/issues/new/choose).
 
-**Contents:** [1 Parts](#1-gather-parts-and-tools) · [2 Which version](#2-choose-a-power-version) · [3 Computer](#3-set-up-your-computer) · [4 First upload](#4-test-the-esp32) · [5 Display](#5-connect-the-display) · [6 Sensor](#6-connect-the-motion-sensor) · [7 Whole pet](#7-run-the-whole-pet-on-usb) · [8 Charger](#8-prepare-the-charger) · [9 Power](#9-add-battery-power) · [10 Sleep](#10-test-sleep) · [11 Print](#11-print-the-enclosure) · [12 Assemble](#12-assemble-it) · [13 Final check](#13-final-check)
+**Contents:** [1 Parts](#1-gather-parts-and-tools) · [2 Which version](#2-choose-a-power-version) · [3 Computer](#3-set-up-your-computer) · [4 First upload](#4-test-the-esp32) · [5 Display](#5-connect-the-display) · [6 Sensor](#6-connect-the-motion-sensor) · [7 Whole pet](#7-run-the-whole-pet-on-usb) · [8 Charger](#8-prepare-the-charger) · [9 Power](#9-add-battery-power) · [10 Sleep](#10-unlock-sleep) · [11 Print](#11-print-the-enclosure) · [12 Assemble](#12-assemble-it) · [13 Final check](#13-final-check)
 
 ## 1. Gather parts and tools
 
-The [parts list](../hardware/bom.md) has prices, shops and alternatives. Expect about $25 to $52 in total. You also need a soldering iron, a **multimeter** and a USB-C cable that carries data. A breadboard and jumper wires make steps 4 to 7 much easier.
+The [parts list](../hardware/bom.md) has prices, shops and alternatives. Expect about $29 to $43 for the electronics of the boost version. You also need a soldering iron, a **multimeter** and a USB-C cable that carries data. A breadboard and jumper wires make steps 4 to 7 much easier.
 
 ## 2. Choose a power version
 
-For a first build, choose the **simple** version. It has fewer parts, and plugging in USB is always safe. The **regulated** version runs longer on a charge. [Comparison and diagrams](../hardware/README.md).
+Choose the **boost** version. It adds one $4 board, and its supply stays steady until the battery is empty. The **simple** version leaves that board out. It is fine for a quick test on the bench, but its supply sags as the battery drains, which can cause random restarts. [Comparison and diagrams](../hardware/README.md).
 
 Steps 3 to 7 are the same for both and need no battery.
 
@@ -52,6 +52,8 @@ Watch the output with `pio device monitor`.
 ## 4. Test the ESP32
 
 Plug in the SuperMini by itself and upload **NudglingPet** (*File > Examples > Nudgling > NudglingPet*). Open the serial monitor at 115200 baud.
+
+While it is plugged in, measure from **5V** to **G** and write it down. About 5.0 V or more is the usual board. About 4.7 V is a variant that also works. [Why it matters](../hardware/README.md#what-is-on-the-supermini).
 
 **✅ Checkpoint** 🖥️ You should see this, because nothing is connected yet:
 
@@ -138,40 +140,60 @@ Plug the battery into **BATT**. Do not connect LOAD yet.
 
 Unplug the battery while you solder the rest.
 
+Use 26 AWG wire for everything that carries power, and heat-shrink tubing around the diode and its joints.
+
+### Boost version
+
+On the MiniBoost, the four holes are in one row. Read the labels, not the diagram's positions.
+
+1. Connect LOAD+ to **VIN** and LOAD− to **GND**. Leave the 5V hole open.
+2. **✅ Checkpoint** 🔧 With the battery in, 5V to GND measures 4.8 to 5.3 V. Now touch **EN** to GND: it drops to nearly 0 V within a few seconds. Unplug the battery.
+3. Connect **EN** to the middle pin of the switch, and one outer pin of the switch to GND. The third pin stays free. The pet is **off** when the switch connects EN to GND.
+4. Connect the MiniBoost's 5V → **1N4001 to 1N4007** diode → **5V** pin of the ESP32. The **stripe** points to the ESP32. Not a Schottky: [why](../hardware/README.md#why-these-diodes).
+5. Connect GND to **G**. Solder the capacitor between 3.3 and G, close to the display's wires.
+6. **✅ Checkpoint** 🔧 With no USB cable in the ESP32, plug in the battery and switch on. The ESP32's 5V pin measures 3.9 to 4.6 V, and its 3.3 pin 3.2 to 3.4 V. The eyes appear.
+
 ### Simple version
 
-LOAD+ → switch → diode → **5V** pin of the ESP32. The **stripe** on the diode points to the ESP32. LOAD− → G. Solder the capacitor between 3.3 and G.
+LOAD+ → switch → **1N5817** diode → **5V** pin of the ESP32. The **stripe** points to the ESP32. LOAD− → G. Solder the capacitor between 3.3 and G.
 
-**✅ Checkpoint** 🔧 Reconnect the battery and switch on. The 5V pin reads about 0.3 V less than LOAD, and the 3.3 pin reads 3.2 to 3.3 V on a charged battery.
+**✅ Checkpoint** 🔧 With a full battery and the switch on, the 5V pin reads about 0.3 V less than LOAD, and the 3.3 pin 3.2 to 3.4 V. Recharge when it starts to restart by itself.
 
-### Regulated version
+### Both versions
 
-1. Set the breakout's voltage switch to **3.3 V**. At 5 V it would destroy the ESP32, the display and the sensor.
-2. Connect LOAD+ to VIN and LOAD− to GND. Leave VOUT open.
-3. **✅ Checkpoint** 🔧 VOUT measures 3.2 to 3.4 V. **If it shows 5 V, stop** and fix the switch. Then put a drop of glue or tape on it so it cannot move.
-4. Unplug the battery. Connect VOUT → power switch → **3.3** pin of the ESP32, and GND → G. Solder the capacitor between 3.3 and G.
-5. **✅ Checkpoint** 🔧 Reconnect the battery and switch on. The eyes appear.
+You can plug in either USB port at any time while the computer or charger at the other end is **on**. Switch the pet off before you connect it to a computer or hub that is **switched off**, because the pet would try to power it.
 
-From now on, **switch the pet off before you plug USB into the ESP32.** The charger's own USB port can be used at any time.
+## 10. Unlock sleep
 
-## 10. Test sleep
+A new pet does not really sleep. It only switches its screen off, because a pet that cannot wake up again looks broken. Prove once that yours wakes up:
 
-Unplug USB from the ESP32, because the pet stays awake while a computer is connected. Leave it alone.
+1. Connect USB, open the serial monitor and type `waketest`.
+2. Put the pet down. When the screen goes dark, count to three and pick it up.
+3. It does this twice, first for light sleep and then for deep sleep. The serial monitor may disconnect in between.
+4. Type `status`. It should say `light sleep passed, deep sleep passed`.
+
+The result is stored and survives new uploads. If a part fails, the pet comes back by itself after 30 seconds and says why.
+
+| It says | Try |
+|---|---|
+| `no signal from INT1` | Check the wire from INT1 to GPIO3 |
+| `woken by the timer` | Pick it up more firmly, or lower `wakeG` |
+| `it woke by itself` | Raise `wakeG` a little, and put it on a steadier table |
+
+Now unplug USB, because the pet stays awake while a computer is connected, and leave it alone.
 
 | After | It should |
 |---|---|
 | 1 minute | Look sleepy and dim |
 | 1½ minutes | Close its eyes and snore |
-| 2 minutes | Turn the screen off |
+| 2 minutes | Turn the screen off (light sleep) |
 | About 12 minutes | Enter deep sleep (you see no difference) |
 
 **✅ Checkpoint** 🔧 Move it after 3 minutes, and again after 15. It wakes up both times.
 
-*It never wakes up?* Check the INT1 wire. *It wakes up by itself?* Raise `wakeG` a little.
-
 ## 11. Print the enclosure
 
-**Measure your parts first**, then print the five files listed in the [enclosure guide](../enclosure/README.md). None needs supports.
+**Measure your parts first**, then print the [fit tests](../enclosure/README.md#test-the-fit-first). They take less than two hours and show whether your modules fit. After that, print the five files listed in the [enclosure guide](../enclosure/README.md#files-to-print).
 
 ## 12. Assemble it
 
@@ -192,6 +214,8 @@ Switch off, connect USB to the port marked **>_**, and upload.
 - [ ] Tap, double tap, shake, lift, tilt and turn it over. Each gives a different reaction.
 - [ ] It charges through the port marked with a **lightning bolt**, and nothing gets hot. Stay with it for the first full charge.
 - [ ] It falls asleep and wakes up.
+
+Building one of the first? The [validation checklist](validation-checklist.md) lists the measurements that would help everyone.
 
 Now [make it yours](customization.md), and please [show us](https://github.com/takbeersahmed29/nudgling/issues/new/choose).
 
