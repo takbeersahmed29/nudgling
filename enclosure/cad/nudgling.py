@@ -217,18 +217,28 @@ def back_and_sled(p: Params):
         part = part.cut(tube_y(bx_, bz, p.screw_clear / 2, yb - 1, yb + p.back_t + 1))
         part = part.cut(tube_y(bx_, bz, p.screw_head / 2, yb + p.back_t - 1.0, yb + p.back_t + 1))
 
-    # Labels, 0.5 mm deep.
-    def label(text, x, z, size=3.0):
+    # Engraved icons, 0.5 mm deep. Drawn as outlines, because text would depend on installed fonts.
+    def engrave(cx, z, *outlines):
         nonlocal part
-        t = (cq.Workplane("XZ", origin=(x, yb + p.back_t, z)).transformed(rotate=(0, 180, 0))
-             .text(text, size, -0.5, combine=False, kind="bold"))
-        part = part.cut(t)
+        for pts in outlines:                                # seen from behind, so x is mirrored
+            tool = (cq.Workplane("XZ", origin=(cx, yb + p.back_t - 0.5, z))
+                    .polyline([(-x, y) for x, y in pts]).close().extrude(-1.5))
+            part = part.cut(tool)
+
+    def bar(x0, x1, y0_, y1_):
+        return [(x0, y0_), (x1, y0_), (x1, y1_), (x0, y1_)]
 
     zc_usb = L.chg_z + p.charger.thickness + 1.6
     ze_usb = L.esp_z + p.esp.thickness + 1.6
-    label("CHARGE", p.charger_usb_x, zc_usb - 6.2)
-    label("CODE", L.esp_x + 11.2, ze_usb - 2.6, 2.6)
-    label("I  O", sx, sz - 3.6, 2.8)
+    # Lightning bolt: charge here.
+    engrave(p.charger_usb_x + 9.6, zc_usb, [(0.5, 2.4), (-1.5, -0.4), (-0.2, -0.4), (-0.6, -2.4), (1.5, 0.5), (0.2, 0.5)])
+    # Prompt: program here.
+    engrave(L.esp_x + 10.6, ze_usb, [(-2.2, 1.7), (-1.2, 1.7), (0.4, 0), (-1.2, -1.7), (-2.2, -1.7), (-0.6, 0)],
+            bar(0.7, 2.4, -1.7, -0.9))
+    # On and off.
+    engrave(sx + 2.0, sz - 4.0, bar(-0.4, 0.4, -1.1, 1.1))
+    engrave(sx - 2.0, sz - 4.0, bar(-1.1, 1.1, 0.5, 1.1), bar(-1.1, 1.1, -1.1, -0.5), bar(-1.1, -0.5, -0.6, 0.6),
+            bar(0.5, 1.1, -0.6, 0.6))
     return part
 
 

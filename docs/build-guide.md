@@ -184,13 +184,13 @@ c.mounting.towardsUser = -3;
 c.mounting.faceLeanDeg = 8;
 ```
 
-Switch off, connect USB to the port marked **CODE**, and upload.
+Switch off, connect USB to the port marked **>_**, and upload.
 
 ## 13. Final check
 
 - [ ] Standing on the desk, its eyes are level. Type `stream` in the console: `y` is about +1, `x` and `z` about 0.
 - [ ] Tap, double tap, shake, lift, tilt and turn it over. Each gives a different reaction.
-- [ ] It charges through the port marked **CHARGE**, and nothing gets hot. Stay with it for the first full charge.
+- [ ] It charges through the port marked with a **lightning bolt**, and nothing gets hot. Stay with it for the first full charge.
 - [ ] It falls asleep and wakes up.
 
 Now [make it yours](customization.md), and please [show us](https://github.com/takbeersahmed29/nudgling/issues/new/choose).

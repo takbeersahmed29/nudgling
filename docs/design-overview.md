@@ -38,6 +38,7 @@ A small desk companion that seems alive, that a beginner can build for about $40
 - The first shell needed about 300 mm² of support material. A sloped foot and corner bosses removed it.
 - The screw holes broke through the plate's rounded corners.
 - The battery could slide forward. It now has a stop.
+- The engraved labels used an installed font, so the part differed between computers. GitHub's check failed, and the labels became drawn icons.
 - In the emulator, a missing sensor filled the log with driver errors. The firmware now asks politely first.
 
 ## Limits

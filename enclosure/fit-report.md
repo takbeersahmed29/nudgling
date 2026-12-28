@@ -18,8 +18,8 @@ bought parts. **Nothing here has been printed or test-fitted yet.**
 | classic | tips over only beyond 20 degrees | pass | 48 deg backwards, 46 deg forwards, about 60 g |
 | classic | shell: mesh is watertight | pass | 6020 triangles |
 | classic | shell: fits a 180 mm bed, overhang area | pass | 54 x 49 x 51 mm, 0 mm2 steeper than 50 deg |
-| classic | back: mesh is watertight | pass | 12314 triangles |
-| classic | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 172 mm2 steeper than 50 deg |
+| classic | back: mesh is watertight | pass | 5600 triangles |
+| classic | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 164 mm2 steeper than 50 deg |
 | classic | carrier: mesh is watertight | pass | 1844 triangles |
 | classic | carrier: fits a 180 mm bed, overhang area | pass | 49 x 26 x 2 mm, 0 mm2 steeper than 50 deg |
 | classic | keeper: mesh is watertight | pass | 1112 triangles |
@@ -39,8 +39,8 @@ bought parts. **Nothing here has been printed or test-fitted yet.**
 | cat | tips over only beyond 20 degrees | pass | 47 deg backwards, 45 deg forwards, about 61 g |
 | cat | shell: mesh is watertight | pass | 6592 triangles |
 | cat | shell: fits a 180 mm bed, overhang area | pass | 54 x 58 x 51 mm, 0 mm2 steeper than 50 deg |
-| cat | back: mesh is watertight | pass | 12314 triangles |
-| cat | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 172 mm2 steeper than 50 deg |
+| cat | back: mesh is watertight | pass | 5600 triangles |
+| cat | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 164 mm2 steeper than 50 deg |
 | cat | carrier: mesh is watertight | pass | 1844 triangles |
 | cat | carrier: fits a 180 mm bed, overhang area | pass | 49 x 26 x 2 mm, 0 mm2 steeper than 50 deg |
 | cat | keeper: mesh is watertight | pass | 1112 triangles |
@@ -60,8 +60,8 @@ bought parts. **Nothing here has been printed or test-fitted yet.**
 | classic-1.3in | tips over only beyond 20 degrees | pass | 47 deg backwards, 46 deg forwards, about 60 g |
 | classic-1.3in | shell: mesh is watertight | pass | 6020 triangles |
 | classic-1.3in | shell: fits a 180 mm bed, overhang area | pass | 54 x 49 x 51 mm, 0 mm2 steeper than 50 deg |
-| classic-1.3in | back: mesh is watertight | pass | 12314 triangles |
-| classic-1.3in | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 172 mm2 steeper than 50 deg |
+| classic-1.3in | back: mesh is watertight | pass | 5600 triangles |
+| classic-1.3in | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 164 mm2 steeper than 50 deg |
 | classic-1.3in | carrier: mesh is watertight | pass | 1844 triangles |
 | classic-1.3in | carrier: fits a 180 mm bed, overhang area | pass | 49 x 26 x 2 mm, 0 mm2 steeper than 50 deg |
 | classic-1.3in | keeper: mesh is watertight | pass | 1112 triangles |
@@ -81,8 +81,8 @@ bought parts. **Nothing here has been printed or test-fitted yet.**
 | cat-1.3in | tips over only beyond 20 degrees | pass | 47 deg backwards, 45 deg forwards, about 61 g |
 | cat-1.3in | shell: mesh is watertight | pass | 6592 triangles |
 | cat-1.3in | shell: fits a 180 mm bed, overhang area | pass | 54 x 58 x 51 mm, 0 mm2 steeper than 50 deg |
-| cat-1.3in | back: mesh is watertight | pass | 12314 triangles |
-| cat-1.3in | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 172 mm2 steeper than 50 deg |
+| cat-1.3in | back: mesh is watertight | pass | 5600 triangles |
+| cat-1.3in | back: fits a 180 mm bed, overhang area | pass | 50 x 38 x 29 mm, 164 mm2 steeper than 50 deg |
 | cat-1.3in | carrier: mesh is watertight | pass | 1844 triangles |
 | cat-1.3in | carrier: fits a 180 mm bed, overhang area | pass | 49 x 26 x 2 mm, 0 mm2 steeper than 50 deg |
 | cat-1.3in | keeper: mesh is watertight | pass | 1112 triangles |

@@ -38,7 +38,7 @@ The STL files are already turned the right way up: shell face down, back plate f
 4. Lay the display into its frame behind the window, screen first, header at the top.
 5. Fit the carrier over it with four M2 x 6 screws. Tighten until the display stops moving, and no further. OLED glass cracks easily.
 6. Press the switch into its pocket in the back plate, lever through the slot.
-7. Slide the boards into the sled from the front, sockets first: charger in the middle, ESP32 above it on the side marked CODE, regulator next to it.
+7. Slide the boards into the sled from the front, sockets first: charger in the middle, ESP32 above it on the side marked `>_`, regulator next to it.
 8. Screw the keeper across the front with two M2 x 6 screws. It stops the boards sliding when you push in a USB plug.
 9. Stick the battery under the lowest shelf with foam tape, between the two side walls. **No screw, solder joint or sharp edge may touch it.** The shell has a rounded stop in front of it.
 10. Leave about 60 mm of wire between the sled and the carrier so the sled can come out. Slide it in, and check that no wire is pinched.
