@@ -30,6 +30,11 @@ bool findPersonality(const char* name, Personality& out) {
 
 void NudglingApp::begin(const AppConfig& cfg) {
   cfg_ = cfg;
+#if ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
+  // On battery nobody reads the log. By default each line could then wait 100 ms for a computer,
+  // which would make the eyes stutter.
+  Serial.setTxTimeoutMs(5);
+#endif
   const bool woke = sleepcontrol::wokeFromDeepSleep() && kept.magic == kMagic;
   Personality who = cfg_.personality;
   if (woke) {
