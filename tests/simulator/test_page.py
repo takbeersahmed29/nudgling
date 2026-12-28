@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drives the built simulator page in a real browser.
 
-    pip install playwright && playwright install chromium
+    pip install playwright==1.63.0 && playwright install chromium
     python tests/simulator/test_page.py            (set CHROME to use an installed browser)
 """
 import functools
