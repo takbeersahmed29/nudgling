@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCENES = ["hero", "back", "exploded", "styles", "inside"]
+SCENES = ["hero", "back", "exploded", "styles", "inside", "coupons"]
 
 
 def inside_blender(work, scene, out):
@@ -46,8 +46,10 @@ def inside_blender(work, scene, out):
         "keeper": material("grey2", (0.32, 0.34, 0.42)), "visor": material("black", (0.006, 0.006, 0.010), 0.3),
         "display": material("oled", (0.004, 0.004, 0.008), 0.15), "display_header": material("pins", (0.6, 0.5, 0.2), 0.3),
         "charger": material("pcb1", (0.02, 0.02, 0.025), 0.4), "esp32": material("pcb2", (0.01, 0.03, 0.10), 0.4),
-        "regulator": material("pcb3", (0.10, 0.015, 0.08), 0.4), "sensor": material("pcb4", (0.01, 0.05, 0.20), 0.4),
+        "booster": material("pcb3", (0.10, 0.015, 0.08), 0.4), "sensor": material("pcb4", (0.01, 0.05, 0.20), 0.4),
         "battery": material("cell", (0.55, 0.57, 0.62), 0.35), "switch": material("sw", (0.4, 0.4, 0.42), 0.3),
+        "diode": material("sleeve", (0.25, 0.02, 0.02), 0.5), "plugs": material("jst", (0.75, 0.75, 0.72), 0.5),
+        "battery_lead": material("lead", (0.45, 0.03, 0.03), 0.5),
     }
 
     def pet(variant, at=(0, 0, 0), turn=0, explode=None, only=None, skip=(), face="happy", shell=None):
@@ -87,13 +89,24 @@ def inside_blender(work, scene, out):
     elif scene == "exploded":
         pet("classic", explode={"visor": (0, -34, 0), "display": (0, 78, 0), "display_header": (0, 78, 0),
                                 "carrier": (0, 104, 0), "sensor": (0, 126, 0), "keeper": (0, 138, 0),
-                                "charger": (0, 156, -6), "esp32": (0, 156, 16), "regulator": (0, 156, 16),
+                                "charger": (0, 156, -6), "esp32": (0, 156, 16), "booster": (0, 156, 16),
+                                "diode": (0, 156, 16), "plugs": (0, 156, -6), "battery_lead": (0, 156, -30),
                                 "battery": (0, 156, -30), "back": (0, 204, 0), "switch": (0, 190, 0)})
         info["ground"] = -70  # floating parts, so keep the floor out of the way
         target, dist, az, el, lens = (0, 98, 14), 720, 56, 22, 70
     elif scene == "inside":
         pet("classic", skip=("shell", "visor", "carrier", "display", "display_header", "sensor"))
         target, dist, az, el = (0, 32, 14), 190, -38, 28
+
+    elif scene == "coupons":
+        info["ground"] = 0
+        for f, x, y, m in (("back", 0, 28, mats["back"]), ("display-0.96in", -48, 24, marigold), ("display-1.3in", 48, 24, marigold),
+                           ("fasteners", -22, -16, mats["carrier"]), ("booster", 34, -20, mats["back"])):
+            bpy.ops.import_mesh.stl(filepath=str(work / "coupons" / f"{f}.stl"))
+            o = bpy.context.object
+            o.data.materials.append(m)
+            o.matrix_world = Matrix.Translation((x, y, 0)) @ o.matrix_world
+        target, dist, az, el = (0, 12, 4), 300, -14, 42
 
     bpy.ops.mesh.primitive_plane_add(size=6000, location=(0, 0, info["ground"]))
     bpy.context.object.data.materials.append(material("floor", (0.60, 0.64, 0.80), 0.9))
@@ -159,6 +172,9 @@ def main():
             (work / name).mkdir()
             for k, v in {**n.printed_parts(p), **n.electronics(p)}.items():
                 cq.exporters.export(v, str(work / name / f"{k}.stl"), **TOL)
+        (work / "coupons").mkdir()
+        for k, v in n.coupons().items():
+            cq.exporters.export(v, str(work / "coupons" / f"{k}.stl"), **TOL)
         p, L = CLASSIC, n.Layout(CLASSIC)
         leaned = mesh(n.shell(p).rotate((0, 0, 0), (1, 0, 0), -p.lean_deg))
         (work / "info.json").write_text(json.dumps({"lean": p.lean_deg, "ground": float(leaned.vertices[:, 2].min()),

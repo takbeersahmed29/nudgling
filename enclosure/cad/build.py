@@ -25,6 +25,7 @@ SHARED = ("back", "keeper")  # identical in every variant
 # Largest overhang to accept, mm^2. What remains on the back plate are the 2 mm ledges inside the
 # two USB pockets and the screw heads; on the shell, the lead-ins of the corner bosses.
 OVERHANG_LIMIT = {"shell": 60, "back": 180, "carrier": 40, "keeper": 40, "visor": 10}
+COUPON_OVERHANG = {"back": OVERHANG_LIMIT["back"]}  # the back coupon has the same ledges as the real back
 TOL = dict(tolerance=0.04, angularTolerance=0.15)
 
 rows, failed = [], []
@@ -67,7 +68,7 @@ def check(variant, p, parts, elec):
 
     # Slide the loaded sled out backwards and look for collisions on the way.
     sled = parts["back"].union(parts["keeper"])
-    cargo = [elec[k] for k in ("charger", "esp32", "regulator", "battery", "switch")]
+    cargo = [elec[k] for k in ("charger", "esp32", "booster", "battery", "switch", "diode", "plugs", "battery_lead")]
     fixed = [parts["shell"], parts["carrier"], elec["sensor"], elec["display"]]
     worst = 0
     for dy in (1, 3, 6, 9, 12, 16, 20, 25, 30, 40, 50):
@@ -76,6 +77,13 @@ def check(variant, p, parts, elec):
             worst = max(worst, *(overlap(m, f) for f in fixed))
     report(variant, "sled slides out without touching", worst < 0.01, f"{worst:.2f} mm3")
 
+    # Each board must be stopped in every direction within 0.8 mm, or it would rattle or fall out.
+    loose = [f"{k} {d}" for k in ("charger", "esp32", "booster") for d in ((.8, 0, 0), (-.8, 0, 0), (0, .8, 0), (0, -.8, 0), (0, 0, .8), (0, 0, -.8))
+             if overlap(elec[k].translate(d), sled) < 0.02]
+    report(variant, "boards are held on all six sides", not loose, "; ".join(loose) or "charger, esp32, booster")
+
+    bend = elec["plugs"].val().BoundingBox().ymin - (L.carrier_y[1] + 0.3 + p.sensor.thickness + p.sensor.above)
+    report(variant, "room left behind the plugs after their wires bend", bend >= 4, f"{bend:.1f} mm")
     gap = L.sled_front - 2.0 - (L.carrier_y[1] + 0.3 + p.sensor.thickness + p.sensor.above)
     report(variant, "wiring space between sensor and sled", gap >= 6, f"{gap:.1f} mm")
     over = L.batt_z[1] - L.batt_z[0] - p.battery_t
@@ -89,7 +97,7 @@ def check(variant, p, parts, elec):
     flat = np.ptp(base[:, 1])
     report(variant, "foot is flat on the desk", flat > 30, f"{np.ptp(base[:, 0]):.0f} x {flat:.0f} mm contact")
     # Weights in grams: PLA with 3 walls and 15% infill is about 60% solid. Boards are estimates.
-    grams = {"battery": 10, "charger": 4, "esp32": 3, "regulator": 3, "sensor": 2, "display": 5}
+    grams = {"battery": 10, "charger": 4, "esp32": 3, "booster": 1, "sensor": 2, "display": 5}
     items = [(parts[k].val().Volume() / 1000 * 1.24 * 0.6, parts[k]) for k in parts] + [(g, elec[k]) for k, g in grams.items()]
     total = sum(w for w, _ in items)
     com = sum(np.array(cq.Shape.centerOfMass(s.val()).toTuple()) * w for w, s in items) / total
@@ -132,6 +140,19 @@ def export(variant, p, parts, elec):
         a.export(str(OUT / "step" / f"assembly-{variant}.step"))
 
 
+def coupons(only_check):
+    for name, s in n.coupons().items():
+        ok = s.solids().size() == 1 and s.val().isValid()
+        m = mesh(s)
+        area, _ = unsupported_area(m)
+        size = m.extents
+        report("fit test", name, ok and m.is_watertight and m.is_winding_consistent and area < COUPON_OVERHANG.get(name, 60),
+               f"{size[0]:.0f} x {size[1]:.0f} x {size[2]:.0f} mm, {m.volume / 1000:.1f} cm3, {area:.0f} mm2 steeper than 50 deg")
+        if not only_check:
+            cq.exporters.export(s, str(OUT / "stl" / f"fit-test-{name}.stl"), **TOL)
+            cq.exporters.export(s, str(OUT / "step" / f"fit-test-{name}.step"))
+
+
 def main():
     only_check = "--check" in sys.argv
     for variant, p in VARIANTS.items():
@@ -139,10 +160,14 @@ def main():
         check(variant, p, parts, elec)
         if not only_check:
             export(variant, p, parts, elec)
+    coupons(only_check)
     if not only_check:
         for f in sorted((OUT / "stl").glob("*.stl")):
             m = trimesh.load(f)
-            report("files", f.name, m.is_watertight and m.volume > 0, f"{m.volume / 1000:.1f} cm3")
+            step = cq.importers.importStep(str(OUT / "step" / f"{f.stem}.step"))
+            solid = sum(s.Volume() for s in step.solids().vals())
+            same = step.solids().size() == 1 and abs(solid - m.volume) < 0.01 * solid
+            report("files", f"{f.name} is closed, and the STEP file has the same volume", m.is_watertight and same, f"{m.volume / 1000:.1f} cm3")
         lines = ["# Digital fit report", "", "Written by `cad/build.py`. These checks run on the CAD model, with stand-ins for the",
                  "bought parts. **Nothing here has been printed or test-fitted yet.**", "",
                  "| Variant | Check | Result | Value |", "|---|---|---|---|"]

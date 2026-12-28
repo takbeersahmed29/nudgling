@@ -47,10 +47,13 @@ class Params:
     # Adafruit 6091: 31.75 x 25.40 [verified: Adafruit EagleCAD file rev B1]. Height 7.2 [listed].
     charger: Board = Board(31.75, 25.40, 1.6, 5.6, 2.0)
     charger_usb_x: float = 0.0          # [verified] USB-C centred on the 31.75 mm side
-    # ESP32-C3 SuperMini: 22.52 x 18.0 [listed]. Pins trimmed to 2 mm.
-    esp: Board = Board(18.0, 22.52, 1.2, 3.4, 2.2)
-    # TPS63900 breakout by aceinnolab: 25 x 25, under 5 mm tall [listed]
-    regulator: Board = Board(25.0, 25.0, 1.6, 3.2, 1.6)
+    # ESP32-C3 SuperMini: 22.52 x 18.0 [listed]. It rests on a rib under its middle, so there is room
+    # below for soldered headers with their pins cut flush with the black plastic, 2.5 mm tall.
+    esp: Board = Board(18.0, 22.52, 1.2, 3.4, 2.6)
+    esp_rib_w: float = 5.0
+    header_pitch: float = 15.24         # between the two pin rows [listed]
+    # Adafruit 4654 MiniBoost: 11.43 x 17.78 [verified: Adafruit EagleCAD file]. 5.6 tall in all [listed].
+    booster: Board = Board(11.43, 17.78, 1.6, 4.0, 1.6)
     # LIS3DH: Adafruit 2809 is 25.40 x 17.78 [verified]. Generic modules up to 29 x 20 fit too.
     sensor: Board = Board(25.40, 17.78, 1.6, 2.0, 1.0)
     # LiPo marked 503035 = 5.0 x 30 x 35 nominal, plus room for its wrap and for swelling

@@ -109,7 +109,7 @@ def overall(p):
     cut = compound([v.cut(half) for v in {**parts, **elec}.values() if v.cut(half).vals()])
     c = s.add(view(cut, (-1, 0, 0), (0, -1, 0)), 112, 160)
     s.text(172, 140, "Section on the centre line, face to the right", 4, INK, 700, 0)
-    for i, t in enumerate(("Battery at the bottom, charger above it,", "ESP32 and regulator side by side on top.",
+    for i, t in enumerate(("Battery at the bottom, charger above it,", "ESP32 and booster side by side on top.",
                            "Display and motion sensor behind the face.", f"Walls {p.wall:.0f} mm. M2 self-tapping screws.")):
         s.text(172, 148 + i * 5.5, t, 3.6, "#565b78")
     s.save("overall.svg")
@@ -140,9 +140,9 @@ def measure():
     p = CLASSIC
     part(113, 36, p.charger.width, p.charger.length, "Charger 6091", "from Adafruit's board file")
     part(158, 36, p.esp.width, p.esp.length, "SuperMini", "check: clones vary")
-    s.text(105, 92, f"Battery: up to {p.battery_w:.0f} x {p.battery_l:.0f} x {p.battery_t:.0f} mm. Regulator: {p.regulator.width:.0f} x "
-                    f"{p.regulator.length:.0f} mm, up to {p.regulator.above + p.regulator.thickness + p.regulator.below:.0f} mm tall. Motion sensor: up to 29 x 20 mm.", 3.8, INK)
-    s.text(105, 99, f"Header pins: trim to {p.esp.below:.0f} mm and solder wires to the stubs. Standard jumper wire plugs do not fit inside.", 3.8, INK)
+    s.text(105, 92, f"Battery: up to {p.battery_w:.0f} x {p.battery_l:.0f} x {p.battery_t:.0f} mm. Booster: {p.booster.width:.1f} x "
+                    f"{p.booster.length:.1f} mm, up to {p.booster.above + p.booster.thickness:.1f} mm tall. Motion sensor: up to 29 x 20 mm.", 3.8, INK)
+    s.text(105, 99, f"SuperMini headers may stay: cut the pins flush with the black plastic. Jumper wire plugs do not fit inside.", 3.8, INK)
     s.save("measure.svg")
 
 
