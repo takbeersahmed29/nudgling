@@ -1,0 +1,86 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Unit tests and formatting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S tests -B build/tests && cmake --build build/tests -j
+      - run: ./build/tests/nudgling_tests
+      - name: Check formatting
+        run: |
+          pip install clang-format==18.1.8
+          clang-format --version
+          git ls-files '*.cpp' '*.h' '*.ino' | xargs clang-format --dry-run --Werror
+
+  firmware:
+    name: Firmware and examples (ESP32-C3)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - name: Build everything
+        run: >
+          pio run -e pet -e pet_minimal -e pet_qemu -e basic_eyes -e custom_expression -e custom_personality
+          -e motion_detection -e power_management -e adafruit_gfx_eyes
+      - name: Boot it in the emulator
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libslirp0 libsdl2-2.0-0 libpixman-1-0
+          curl -sSfL -o qemu.tar.xz https://github.com/espressif/qemu/releases/download/esp-develop-9.2.2-20260417/qemu-riscv32-softmmu-esp_develop_9.2.2_20260417-x86_64-linux-gnu.tar.xz
+          tar xf qemu.tar.xz
+          python scripts/qemu_smoke_test.py ./qemu/bin/qemu-system-riscv32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nudgling-firmware
+          path: .pio/build/pet/firmware.bin
+
+  simulator:
+    name: Simulator
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: pip install ziglang==0.13.0 playwright==1.49.1 && playwright install --with-deps chromium
+      - run: cmake -S tests -B build/tests && cmake --build build/tests -j
+      - run: python scripts/build_simulator.py
+      - run: node --test tests/simulator/*.mjs
+      - run: python tests/simulator/test_page.py
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_docs.py
+      - name: Try the web links (for information, some sites refuse robots)
+        run: python3 scripts/check_docs.py --external
+
+  enclosure:
+    name: Enclosure fit checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -q && sudo apt-get install -yq libgl1
+      - run: pip install -r enclosure/cad/requirements.txt
+      - run: python enclosure/cad/build.py --check

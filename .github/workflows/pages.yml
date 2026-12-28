@@ -1,0 +1,33 @@
+name: Publish simulator
+on:
+  push:
+    branches: [main]
+    paths: ["src/core/**", "simulator/**", "scripts/build_simulator.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Pages is only switched on once the repository is public.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ziglang==0.13.0 && python scripts/build_simulator.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: simulator/dist}
+      - id: deploy
+        uses: actions/deploy-pages@v4
