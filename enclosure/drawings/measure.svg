@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 112"><defs><marker id="a" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1L6 3L0 5Z" fill="#c93a1c"/></marker></defs><rect width="210" height="112" fill="#fbfbfe"/>
+<text x="8" y="12" font-size="6.5" font-weight="700" fill="#1c1f36" font-family="Inter, Helvetica, Arial, sans-serif">Measure your parts before you print</text>
+<text x="8" y="19" font-size="3.8" fill="#565b78" font-family="Inter, Helvetica, Arial, sans-serif">The enclosure assumes these sizes. If yours differ, change cad/params.py and run build.py.</text>
+<rect x="16" y="36" width="27.3" height="27.8" rx="1.5" fill="#dfe3f2" stroke="#1c1f36" stroke-width=".35"/>
+<rect x="18.78" y="42.97" width="21.74" height="10.86" fill="#0b0c14"/>
+<path d="M16.00 36.00L16.00 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M43.30 36.00L43.30 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M16.00 31.00L43.30 31.00" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="29.65" y="29.80" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">27.3</text>
+<path d="M16.00 36.00L10.80 36.00" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M16.00 63.80L10.80 63.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M12.00 36.00L12.00 63.80" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="10.80" y="49.90" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif" transform="rotate(-90 10.8 49.9)">27.8</text>
+<text x="29.65" y="69.80" font-size="4" fill="#1c1f36" text-anchor="middle" font-weight="700" font-family="Inter, Helvetica, Arial, sans-serif">OLED 0.96 inch</text>
+<text x="29.65" y="74.80" font-size="3.2" fill="#565b78" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">check: modules vary</text>
+<path d="M43.30 36.00L50.50 36.00" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M43.30 42.97L50.50 42.97" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M49.30 36.00L49.30 42.97" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="48.10" y="39.48" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif" transform="rotate(-90 48.099999999999994 39.485)">7.0</text>
+<rect x="64" y="36" width="35.4" height="33.5" rx="1.5" fill="#dfe3f2" stroke="#1c1f36" stroke-width=".35"/>
+<rect x="66.99" y="43.6" width="29.42" height="14.7" fill="#0b0c14"/>
+<path d="M64.00 36.00L64.00 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M99.40 36.00L99.40 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M64.00 31.00L99.40 31.00" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="81.70" y="29.80" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">35.4</text>
+<path d="M64.00 36.00L58.80 36.00" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M64.00 69.50L58.80 69.50" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M60.00 36.00L60.00 69.50" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="58.80" y="52.75" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif" transform="rotate(-90 58.8 52.75)">33.5</text>
+<text x="81.70" y="75.50" font-size="4" fill="#1c1f36" text-anchor="middle" font-weight="700" font-family="Inter, Helvetica, Arial, sans-serif">OLED 1.3 inch</text>
+<text x="81.70" y="80.50" font-size="3.2" fill="#565b78" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">check: modules vary</text>
+<rect x="113" y="36" width="31.75" height="25.4" rx="1.5" fill="#dfe3f2" stroke="#1c1f36" stroke-width=".35"/>
+<path d="M113.00 36.00L113.00 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M144.75 36.00L144.75 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M113.00 31.00L144.75 31.00" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="128.88" y="29.80" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">31.8</text>
+<path d="M113.00 36.00L107.80 36.00" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M113.00 61.40L107.80 61.40" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M109.00 36.00L109.00 61.40" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="107.80" y="48.70" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif" transform="rotate(-90 107.8 48.7)">25.4</text>
+<text x="128.88" y="67.40" font-size="4" fill="#1c1f36" text-anchor="middle" font-weight="700" font-family="Inter, Helvetica, Arial, sans-serif">Charger 6091</text>
+<text x="128.88" y="72.40" font-size="3.2" fill="#565b78" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">from Adafruit's board file</text>
+<rect x="158" y="36" width="18.0" height="22.52" rx="1.5" fill="#dfe3f2" stroke="#1c1f36" stroke-width=".35"/>
+<path d="M158.00 36.00L158.00 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M176.00 36.00L176.00 29.80" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M158.00 31.00L176.00 31.00" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="167.00" y="29.80" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">18.0</text>
+<path d="M158.00 36.00L152.80 36.00" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M158.00 58.52L152.80 58.52" stroke="#c93a1c" stroke-width=".22" fill="none"/>
+<path d="M154.00 36.00L154.00 58.52" stroke="#c93a1c" stroke-width=".22" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="152.80" y="47.26" font-size="3.6" fill="#c93a1c" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif" transform="rotate(-90 152.8 47.26)">22.5</text>
+<text x="167.00" y="64.52" font-size="4" fill="#1c1f36" text-anchor="middle" font-weight="700" font-family="Inter, Helvetica, Arial, sans-serif">SuperMini</text>
+<text x="167.00" y="69.52" font-size="3.2" fill="#565b78" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">check: clones vary</text>
+<text x="105.00" y="92.00" font-size="3.8" fill="#1c1f36" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">Battery: up to 35 x 30 x 5 mm. Regulator: 25 x 25 mm, up to 6 mm tall. Motion sensor: up to 29 x 20 mm.</text>
+<text x="105.00" y="99.00" font-size="3.8" fill="#1c1f36" text-anchor="middle" font-weight="400" font-family="Inter, Helvetica, Arial, sans-serif">Header pins: trim to 2 mm and solder wires to the stubs. Standard jumper wire plugs do not fit inside.</text></svg>
