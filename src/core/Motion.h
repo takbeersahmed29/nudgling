@@ -78,6 +78,7 @@ class MotionDetector {
  private:
   void push(MotionEvent e);
   void updateTap(uint32_t now, float jump);
+  void finishTap(uint32_t now);
   void updateShake(uint32_t now, const Accel& lin);
   void updateHeld(uint32_t now);
   void updateOrientation();

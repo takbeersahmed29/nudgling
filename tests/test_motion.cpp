@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+#include <initializer_list>
+
 #include "check.h"
 #include "motion_sim.h"
 using namespace nudgling;
@@ -61,6 +63,96 @@ TEST("motion: two slow taps stay two taps") {
   r.still(1000);
   CHECK(p.count(MotionEvent::Tap) == 2);
   CHECK(p.count(MotionEvent::DoubleTap) == 0);
+}
+
+namespace {
+/// Feeds taps and samples at exactly the given times. Negative times are taps.
+int events(std::initializer_list<int> script, MotionEvent want) {
+  MotionDetector d;
+  d.update(1000, {0, 1, 0});
+  int n = 0;
+  for (int t : script) {
+    if (t < 0)
+      d.onTapHint(uint32_t(1000 - t));
+    else
+      d.update(uint32_t(1000 + t), {0, 1, 0});
+    for (MotionEvent e = d.poll(); e != MotionEvent::None; e = d.poll()) n += e == want;
+  }
+  return n;
+}
+constexpr MotionEvent kTap = MotionEvent::Tap, kDouble = MotionEvent::DoubleTap;
+}  // namespace
+
+// Found by an independent audit: the second tap overwrote the first when no sample had arrived
+// between the end of the double-tap window and the second tap.
+TEST("motion: a late sample does not swallow a tap") {
+  CHECK(events({-10, -410, 411, 900}, kTap) == 2);
+  CHECK(events({-10, -410, 411, 900}, kDouble) == 0);
+  CHECK(events({-10, -1010, -2010, -3010, 3011, 4000}, kTap) == 4);  // a long gap without samples
+}
+
+TEST("motion: the double-tap window has an exact edge") {
+  // The default gap is 320 ms, and it belongs to the window.
+  CHECK(events({-10, -330, 900}, kDouble) == 1 && events({-10, -330, 900}, kTap) == 0);
+  CHECK(events({-10, -331, 900}, kDouble) == 0 && events({-10, -331, 900}, kTap) == 2);
+  // Ringing within 70 ms is ignored, and the next moment counts.
+  CHECK(events({-10, -79, 900}, kTap) == 1 && events({-10, -79, 900}, kDouble) == 0);
+  CHECK(events({-10, -80, 900}, kDouble) == 1);
+}
+
+TEST("motion: after a double tap the next tap starts afresh") {
+  CHECK(events({-10, -200, -400, 401, 900}, kDouble) == 1);
+  CHECK(events({-10, -200, -400, 401, 900}, kTap) == 1);
+  CHECK(events({-10, -200, -400, -600, 900}, kDouble) == 2);
+}
+
+TEST("motion: taps survive the clock wrapping around") {
+  MotionDetector d;
+  const uint32_t t0 = 0xFFFFFF00u;
+  d.update(t0, {0, 1, 0});
+  d.onTapHint(t0 + 10);
+  d.onTapHint(t0 + 410);  // after the wrap
+  d.update(t0 + 411, {0, 1, 0});
+  d.update(t0 + 900, {0, 1, 0});
+  int n = 0;
+  while (d.poll() == MotionEvent::Tap) ++n;
+  CHECK(n == 2);
+}
+
+TEST("motion: every separate tap is counted at irregular sample rates") {
+  // Samples 5 to 150 ms apart, taps always further apart than the window.
+  Rng rng{99};
+  MotionDetector d;
+  uint32_t now = 1000, nextTap = 3000;
+  int tapped = 0, seen = 0, doubles = 0;
+  d.update(now, {0, 1, 0});
+  while (tapped < 200) {
+    now += 5 + uint32_t(rng.range(0.0f, 145.0f));
+    if (now >= nextTap) {
+      d.onTapHint(now);
+      ++tapped;
+      nextTap = now + 325 + uint32_t(rng.range(0.0f, 400.0f));
+    }
+    if (rng.range(0.0f, 1.0f) < 0.7f) d.update(now, {0, 1, 0});  // some samples are lost
+    for (MotionEvent e = d.poll(); e != MotionEvent::None; e = d.poll()) {
+      seen += e == MotionEvent::Tap;
+      doubles += e == MotionEvent::DoubleTap;
+    }
+  }
+  d.update(now + 1000, {0, 1, 0});
+  while (d.poll() == MotionEvent::Tap) ++seen;
+  CHECK(seen == 200 && doubles == 0);
+}
+
+TEST("motion: a shake cannot swallow a tap that was already over") {
+  Probe p;
+  Rig r(p);
+  r.still(2000);
+  p.d.onTapHint(r.now);
+  r.now += 400;  // no samples for a while
+  r.shake(900, 1.8f, 5);
+  CHECK(p.count(MotionEvent::Tap) == 1);
+  CHECK(p.count(MotionEvent::Shake) >= 1);
 }
 
 TEST("motion: ringing after a tap is debounced") {

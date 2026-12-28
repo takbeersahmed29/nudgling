@@ -106,6 +106,7 @@ void MotionDetector::update(uint32_t now, const Accel& a) {
   const float jump = norm(sub(a, prev_));
   prev_ = a;
 
+  finishTap(now);  // first, so that a late sample cannot let a shake swallow an older tap
   updateShake(now, lin);
   updateTap(now, jump);
   updateHeld(now);
@@ -118,7 +119,8 @@ void MotionDetector::onTapHint(uint32_t now) {
   if (shaken_ && elapsed(now, lastShake_) < cfg_.shakeCooldownMs) return;
   tapSeen_ = true;
   lastTap_ = now;
-  if (tapPending_ && elapsed(now, tapAt_) <= cfg_.doubleTapGapMs) {
+  finishTap(now);  // samples can arrive late, so the previous tap may still be waiting
+  if (tapPending_) {
     tapPending_ = false;
     push(MotionEvent::DoubleTap);
   } else {
@@ -129,6 +131,9 @@ void MotionDetector::onTapHint(uint32_t now) {
 
 void MotionDetector::updateTap(uint32_t now, float jump) {
   if (cfg_.softwareTap && jump > cfg_.softwareTapG) onTapHint(now);
+}
+
+void MotionDetector::finishTap(uint32_t now) {
   // A lone tap is only certain once the double-tap window has closed.
   if (tapPending_ && elapsed(now, tapAt_) > cfg_.doubleTapGapMs) {
     tapPending_ = false;
