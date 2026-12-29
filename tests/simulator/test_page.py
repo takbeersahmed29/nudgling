@@ -67,18 +67,20 @@ def phone_sensor(browser, url, problems):
         context.close()
 
 
-def main():
-    # Serve from a sub-path, as GitHub Pages does. A link that starts with "/" would fail here.
-    site = tempfile.TemporaryDirectory()
-    shutil.copytree(ROOT / "simulator/dist", pathlib.Path(site.name) / "nudgling")
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site.name)
-    handler.log_message = lambda *a: None
+def serve_build(folder):
+    """Serves the local build from a sub-path, as GitHub Pages does. A link that starts with "/" would fail here."""
+    shutil.copytree(ROOT / "simulator/dist", pathlib.Path(folder) / "nudgling")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=folder)
     http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/nudgling/"
-    if "--url" in sys.argv:
-        url = sys.argv[sys.argv.index("--url") + 1]
+    return f"http://127.0.0.1:{server.server_port}/nudgling/"
+
+
+def main():
+    site = tempfile.TemporaryDirectory()
+    # A published page needs no local build.
+    url = sys.argv[sys.argv.index("--url") + 1] if "--url" in sys.argv else serve_build(site.name)
     print("testing", url)
 
     with sync_playwright() as p:
