@@ -218,6 +218,17 @@ TEST("app: stays awake and visible while a computer is connected") {
   CHECK(board.lightSleeps == 0 && board.displayOn);
 }
 
+TEST("app: status names the version, and repeats the USB rule while USB is connected") {
+  Rig r;
+  r.boot();
+  r.type("status");
+  CHECK(board.said("Nudgling " NUDGLING_VERSION));
+  CHECK(!board.said("battery power OFF"));
+  board.usbHost = true;
+  r.type("status");
+  CHECK(board.said("keep the battery power OFF"));
+}
+
 TEST("app: movement while falling asleep counts as movement") {
   Rig r;
   r.boot();

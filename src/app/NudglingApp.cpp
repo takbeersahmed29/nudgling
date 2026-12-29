@@ -404,6 +404,7 @@ void NudglingApp::runCommand(char* line, uint32_t now) {
   } else if (!strcmp(line, "stream")) {
     stream_ = !stream_;
   } else if (!strcmp(line, "status")) {
+    Serial.println("Nudgling " NUDGLING_VERSION ", not yet validated on hardware");
     Serial.printf("personality %s, mood %s, face %s, %s, %s, intensity %.3f g\n", pet_->behavior.personality().name,
                   toString(pet_->behavior.mood()), pet_->eyes.expression().name, toString(pet_->motion.orientation()),
                   pet_->motion.held() ? "held" : "resting", pet_->motion.intensity());
@@ -413,6 +414,8 @@ void NudglingApp::runCommand(char* line, uint32_t now) {
     Serial.printf("wake test: light sleep %s, deep sleep %s, failures %u\n",
                   tested_ & kLightTested ? "passed" : "not passed", tested_ & kDeepTested ? "passed" : "not passed",
                   unsigned(sleepFailures_));
+    if (sleepcontrol::usbHostPresent())
+      Serial.println("USB is connected: keep the battery power OFF until it is unplugged");
   } else {
     Serial.println("commands: face [name] | event [name] | be [personality] | sleep | waketest | stream | status");
   }

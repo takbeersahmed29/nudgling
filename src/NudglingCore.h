@@ -11,3 +11,4 @@
 #include "core/Pet.h"
 #include "core/Power.h"
 #include "core/Util.h"
+#include "core/Version.h"
