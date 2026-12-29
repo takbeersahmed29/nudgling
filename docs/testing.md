@@ -13,7 +13,7 @@ All of this runs on GitHub for every change, except where noted.
 | The tests themselves | The code was broken on purpose in 34 places. 30 were caught, three gaps got new tests, and one change had no effect. | by hand |
 | Firmware and all examples compile without warnings | ESP32-C3, Arduino core 3.3.5 | `pio run -e pet`, and so on |
 | Firmware boots, survives missing parts, obeys the console | Real binary in Espressif's QEMU | `python scripts/qemu_smoke_test.py <qemu>` |
-| Simulator page | 55 checks in Chrome, from 360 to 1920 pixels wide, and on emulated Android and Apple phones | `python tests/simulator/test_page.py` |
+| Simulator page | 63 checks in Chrome, at 30 to 240 frames per second, from 360 to 1920 pixels wide, and on emulated Android and Apple phones | `python tests/simulator/test_page.py` |
 | Simulator and firmware core draw the same frames | Pixel comparison. Fails if one side is missing. | `node --test tests/simulator/*.mjs` |
 | Both circuits follow the electrical rules: connections, voltages, ratings | Script, using datasheet values. It is not a test of isolation. | `python hardware/check_design.py` |
 | Schematics match the connection table | Netlist read back from KiCad | `python hardware/make_schematics.py --check` |
