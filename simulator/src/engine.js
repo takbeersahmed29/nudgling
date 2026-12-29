@@ -49,6 +49,7 @@ export class Simulator {
   constructor(core, seed = (Math.random() * 2 ** 31) | 1) {
     this.core = core;
     this.now = 1000;
+    this.due = 0; // time that has passed but is shorter than a step
     this.pose = { roll: 0, pitch: 0, lift: 0 };
     this.manual = { roll: 0, pitch: 0 };
     this.push = { x: 0, y: 0, z: 0 }; // extra acceleration from dragging, g
@@ -74,9 +75,9 @@ export class Simulator {
   play(name) { this.gesture = { ...GESTURES[name], name, start: this.now }; }
   tap() { this.core.tap(this.now); }
 
-  /** Advances simulated time in 10 ms steps, exactly as the firmware's loop does. */
+  /** Advances simulated time in 10 ms steps, as the firmware's loop does. What is left over counts next time. */
   advance(ms) {
-    for (const end = this.now + ms; this.now + SAMPLE_MS <= end; ) this.step();
+    for (this.due += ms; this.due >= SAMPLE_MS; this.due -= SAMPLE_MS) this.step();
   }
 
   step() {
