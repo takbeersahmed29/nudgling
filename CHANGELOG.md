@@ -20,7 +20,7 @@ First version. Developed and tested without physical hardware.
 - **Sleep:** the firmware only sleeps when it has confirmed that it can wake up. New console command `waketest`, new setting `requireWakeTest`, new mode *Screen off*. `sleepcontrol::lightSleep()` and `deepSleep()` now report what happened.
 - **Power:** the TPS63900 design is gone. The reference design now uses an Adafruit MiniBoost.
 - **Motion:** a late sample no longer swallows a tap.
-- **Simulator:** the phone's motion sensor can be switched off, and is the right way up on Android browsers that ask for permission.
+- **Simulator:** it runs in real time on every screen. On 120 Hz screens it used to stand still. The phone's motion sensor can be switched off, and is the right way up on Android browsers that ask for permission.
 - **Enclosure:** a slot for the MiniBoost, room for soldered headers on the SuperMini, steeper corner bosses, and five fit tests. The outside is unchanged.
 - **Battery estimates** now show three cases for both designs, and are shorter than before.
 - **Checks:** application tests on a simulated board, electrical rules, KiCad netlists and slicing, all in CI.
