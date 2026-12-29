@@ -67,6 +67,27 @@ def phone_sensor(browser, url, problems):
         context.close()
 
 
+def screen_rates(browser, url, problems):
+    """The pet must live in real time, whatever the refresh rate of the screen."""
+    for hz in (30, 60, 120, 240):
+        page = browser.new_page()
+        page.on("pageerror", lambda e: problems.append(str(e)))
+        # Frames at an exact rate, whatever the test machine can draw. The page sees only the time stamps.
+        page.add_init_script("""
+            let frame = null, clock = performance.now();
+            window.requestAnimationFrame = (f) => { frame = f; return 1; };
+            window.play = (ms, hz) => { for (const end = clock + ms; clock < end; ) { clock += 1000 / hz; const f = frame; frame = null; f?.(clock); } };
+        """)
+        page.goto(url)
+        page.wait_for_selector("html[data-ready]")
+        page.evaluate(f"play(1000, {hz})")
+        page.click("[data-do=shake]")
+        took = page.evaluate(f"(() => {{ const from = nudgling.now; play(3000, {hz}); return nudgling.now - from; }})()")
+        check(f"{hz} Hz screen: runs in real time", abs(took - 3000) <= 30, f"{took} ms simulated in 3000 ms")
+        check(f"{hz} Hz screen: feels a shake", page.inner_text("#felt").startswith("shake,"), page.inner_text("#felt"))
+        page.close()
+
+
 def serve_build(folder):
     """Serves the local build from a sub-path, as GitHub Pages does. A link that starts with "/" would fail here."""
     shutil.copytree(ROOT / "simulator/dist", pathlib.Path(folder) / "nudgling")
@@ -182,6 +203,7 @@ def main():
                 check(f"no sideways scrolling at {w} px, {tab}", over <= 0, str(over))
 
         phone_sensor(browser, url, problems)
+        screen_rates(browser, url, problems)
         page.bring_to_front()
 
         fps = page.evaluate("""() => new Promise(r => {let n=0; const t=performance.now();

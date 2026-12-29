@@ -56,6 +56,18 @@ test("every movement button produces the event it is named after", async () => {
   assert.deepEqual(s.log, ["double tap"]);
 });
 
+// A frame lasts 8.3 ms on a 120 Hz screen: shorter than one step of the simulated firmware.
+for (const hz of [30, 60, 90, 120, 144, 240]) {
+  test(`keeps real time on a ${hz} Hz screen, and feels a shake`, async () => {
+    const s = await start();
+    const from = s.now;
+    s.play("shake");
+    for (let i = 0; i < 5 * hz; i++) s.advance(1000 / hz);
+    assert.ok(Math.abs(s.now - from - 5000) <= 10, `${s.now - from} ms simulated in 5000 ms`);
+    assert.ok(s.log.includes("shake"), String(s.log));
+  });
+}
+
 test("sleeps when ignored, wakes when tapped", async () => {
   const s = await start();
   s.core.sleepTimes(6000, 9000);
