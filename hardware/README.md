@@ -3,6 +3,34 @@
 > [!WARNING]
 > These circuits were designed from datasheets and checked by software. **Nobody has built or measured them yet, and nothing here is certified.** Follow the checkpoints in the [build guide](../docs/build-guide.md), and measure voltages before you connect anything you care about.
 
+## Before you connect USB to the ESP32
+
+> [!CAUTION]
+> **Switch the battery power OFF before you connect USB to the ESP32, and keep it off until USB is unplugged.**
+>
+> This applies to every port: a computer that is on or off, a hub, a charger, a power bank.
+
+- **Go by the switch, not by the screen.** A sleeping pet has a dark screen too.
+- **No switch yet?** Unplug the battery *and* the charger's own USB cable. With the cable in, the charger supplies LOAD without a battery.
+- **You lose nothing.** The pet runs from USB while the cable is in, so uploading, the serial console and the wake test all work with the switch off.
+- **The charging port is a different one.** You can charge with the pet on or off. Only the ESP32's socket, marked `>_` on the enclosure, needs the rule.
+- **Forgot?** Pull the USB cable out of the ESP32 first, then switch off. If anything is warm, do not connect it again before you have found out why.
+
+**Why.** On the usual SuperMini, the 5V pin *is* the USB socket's power contact. When the pet is on, its supply is therefore connected straight to whatever you plug in. USB devices must never feed the port they are plugged into. This is what the pet could push into it, in the worst of our three cases:
+
+<!-- usb -->
+| Port at the other end | Boost | Simple, on battery | Simple, while charging |
+|---|---:|---:|---:|
+| Live, 5.0 V | under 0.1 mA | under 0.1 mA | under 0.1 mA |
+| Live, 4.75 V | 0.8 mA | under 0.1 mA | under 0.1 mA |
+| Live, 4.4 V, the least that USB 2.0 allows at a device | 268 mA | under 0.1 mA | 0.5 mA |
+| Switched off or unpowered | **not limited by our diode** | **not limited by our diode** | **not limited by our diode** |
+<!-- /usb -->
+
+**These currents are calculated, not measured.** An earlier version of this page said that a powered port was safe, because its voltage is higher. That holds only while the port really delivers 4.75 V or more. A long cable or a small hub can deliver less.
+
+**What would lift the rule.** A change to the hardware that blocks this direction, and a [measurement](../docs/validation-checklist.md#e-usb-isolation) that shows it does. Candidates are feeding the board behind its own diode, or a power switch chip that picks one source. Neither is designed or tested yet. Until then the rule stays, whatever board you have.
+
 ## Two ways to power it
 
 | | **Boost (reference design)** | Simple |
@@ -14,7 +42,7 @@
 | Power switch carries | Microamps | The whole current |
 | Choose it for | **Anything you want to rely on** | A quick test on the bench |
 
-Both have the same protection built in: USB on the ESP32 cannot reach the charger or the battery, and there is never a second source of 3.3 V. That does not depend on where the switch is.
+In both, a diode is meant to keep USB on the ESP32 out of the charger and the battery, and there is only one source of 3.3 V. **The other direction is open:** the battery side can feed the ESP32's USB socket. Hence [the rule above](#before-you-connect-usb-to-the-esp32).
 
 ### Boost
 
@@ -51,9 +79,9 @@ The display is at address 0x3C and the sensor at 0x18 or 0x19, so they can share
 On the [published schematic](https://deepbluembedded.com/esp32-c3-pinout-super-mini-datasheet-schematic/), the **5V pin is the USB socket's power contact**. From there a small Schottky diode (BAT60J) leads to the 3.3 V regulator (ME6211). Two things follow:
 
 1. A battery on the 5V pin goes through *two* diodes in the simple version, ours and theirs. That costs about 0.6 V.
-2. Whatever we put on the 5V pin also appears on the USB socket.
+2. Whatever we put on the 5V pin also appears on the USB socket. That is why there is a [rule about USB](#before-you-connect-usb-to-the-esp32).
 
-Clones differ. Some connect the 5V pin behind the diode instead, and some use a weaker regulator. Both circuits work with either layout. To see which one you have, plug the bare board into USB and measure 5V to G: about 5.0 V or more means directly connected, about 4.7 V means behind the diode.
+Clones differ. Some connect the 5V pin behind the diode instead, and some use a weaker regulator. Both circuits should work with either layout. To see which one you have, plug the bare board, with nothing else connected, into USB and measure 5V to G: about 5.0 V or more means directly connected, about 4.7 V means behind the diode. The rule about USB applies to both.
 
 ### Current
 
@@ -74,16 +102,17 @@ Use 26 AWG wire for power and ground. 28 to 30 AWG is enough for signals. The Mi
 
 The two versions need **different** diodes. Do not swap them.
 
-- **Boost: silicon, 1N4001 to 1N4007.** It loses about 0.7 V, which is free here, because the regulator would turn that voltage into heat anyway. The 5V pin then sits near 4.2 V, below any live USB port (4.75 V or more). So when you plug in a computer, the computer takes over and nothing flows into it. A Schottky would leave about 4.7 V, too close to call. (While the pet sleeps, the diode loses less and the pin rises to about 4.6 V, but then almost no current is involved.)
+- **Boost: silicon, 1N4001 to 1N4007.** It loses about 0.7 V, which is free here, because the regulator would turn that voltage into heat anyway. The 5V pin should then sit near 4.3 V while the pet is awake, below a healthy USB port, so a forgotten switch does less harm. That is a second line of defence, not isolation, and it is calculated, not measured. A Schottky would leave about 4.7 V.
 - **Simple: Schottky, 1N5817.** Here every tenth of a volt counts.
 
 ### Why the switch is on EN
 
-EN has a 100 kΩ pull-up on the MiniBoost, so the pet is on when the switch is open and off when it connects EN to ground. The booster then disconnects its output completely. The switch carries microamps, any small one will do, and no position of it can short the battery. While off, the pull-up and the charger still draw about 40 µA. That empties a full 500 mAh cell in about a year, so unplug the battery for long storage.
+EN has a 100 kΩ pull-up on the MiniBoost, so the pet is on when the switch is open and off when it connects EN to ground. The booster's datasheet says that its output is then completely disconnected. The switch carries microamps, any small one will do, and no position of it can short the battery. While off, the pull-up and the charger still draw about 40 µA. That empties a full 500 mAh cell in about a year, so unplug the battery for long storage.
 
 ### What the hardware does not protect against
 
-- **A USB port without power.** A switched-off computer or an unplugged hub puts nothing on its side, so the pet would try to power it. USB devices should not do that. **Switch the pet off before you connect it to anything that is switched off.** The booster limits the current, but this has not been tested.
+- **Anything on the ESP32's USB socket while the pet is on.** See [the rule](#before-you-connect-usb-to-the-esp32). The booster does limit its current, but at a typical 3.7 A inside the chip, far above the 1 A rating of the diode. Do not count on it.
+- **A broken EN wire.** The pet then cannot be switched off, and the switch no longer isolates anything. Unplug the battery and the charger's cable instead.
 - **Reversed battery.** See below.
 - **A shorted cell or a damaged one.** That is why the cell must have its own protection circuit.
 
@@ -92,7 +121,7 @@ EN has a 100 kΩ pull-up on the MiniBoost, so the pet is on when the switch is o
 Earlier drafts used this very efficient regulator as the reference design. An independent review questioned it, and it was replaced:
 
 - It delivers 400 mA, less than Espressif's 500 mA. It also has an input current limit set by resistors, and we could not confirm how the available breakout sets it.
-- It feeds the 3.3 V pin, where the SuperMini's own regulator also ends. With USB connected, two sources would meet, unless you remembered to switch off first.
+- It feeds the 3.3 V pin, where the SuperMini's own regulator also ends. With USB connected, two sources of 3.3 V would meet, in addition to the problem that the rule above deals with.
 - The breakout was hard to buy.
 
 Its advantage was sleep current. If you want months on a charge, a board designed for batteries is a better start than a SuperMini.
@@ -131,6 +160,6 @@ python power_budget.py --write
 python bom.py --write
 ```
 
-GitHub runs the first and third on every change.
+GitHub runs the first and third on every change. `check_design.py` also prints the open USB risk every time, on purpose.
 
 **Sources:** [ESP32-C3 datasheet](https://documentation.espressif.com/esp32-c3_datasheet_en.pdf) · [bq25185](https://www.ti.com/lit/ds/symlink/bq25185.pdf) · [TPS61023](https://www.ti.com/lit/ds/symlink/tps61023.pdf) · [MiniBoost page](https://www.adafruit.com/product/4654) and [board files](https://github.com/adafruit/Adafruit-TPS61023-PCB) · [1N5817](https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf) · [Adafruit 6091 pinout](https://learn.adafruit.com/adafruit-bq25185-usb-dc-solar-lithium-ion-polymer-charger/pinouts)

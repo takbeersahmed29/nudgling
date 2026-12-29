@@ -66,6 +66,7 @@ The STL files are already turned the right way up: shell face down, back plate f
 10. Leave about 60 mm of wire between the sled and the carrier so the sled can come out. The wires fold into the 9 mm behind the sensor. Bend them gently behind the two battery plugs, where there is the least room (5 mm). Slide the sled in, and check that no wire is pinched or pulls on a plug.
 11. Close the back with four M2 x 8 screws.
 12. Glue the visor to the front, centred on the window.
+13. Put a small sticker next to the port marked `>_`: **battery off first**. Switch the battery power OFF before you connect USB to the ESP32, and keep it off until USB is unplugged. [Why](../hardware/README.md#before-you-connect-usb-to-the-esp32).
 
 To take it apart, remove the four back screws and pull the sled out.
 

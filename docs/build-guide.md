@@ -15,7 +15,7 @@ The [parts list](../hardware/bom.md) has prices, shops and alternatives. Expect 
 
 Choose the **boost** version. It adds one $4 board, and its supply stays steady until the battery is empty. The **simple** version leaves that board out. It is fine for a quick test on the bench, but its supply sags as the battery drains, which can cause random restarts. [Comparison and diagrams](../hardware/README.md).
 
-Steps 3 to 7 are the same for both and need no battery.
+Steps 3 to 7 are the same for both and run from USB alone. **Do not connect a battery before step 8.**
 
 ## 3. Set up your computer
 
@@ -138,7 +138,10 @@ Plug the battery into **BATT**. Do not connect LOAD yet.
 
 **✅ Checkpoint** 🔧 LOAD measures 3.0 to 4.2 V. With USB in the charger, it rises to about 4.5 V and the orange charge light comes on.
 
-Unplug the battery while you solder the rest.
+Unplug the battery and the charger's USB cable while you solder the rest.
+
+> [!CAUTION]
+> **From here on, one rule: switch the battery power OFF before you connect USB to the ESP32, and keep it off until USB is unplugged.** It applies to every port, whether the computer is on or off. Until your switch is wired and tested, unplug the battery *and* the charger's USB cable instead. [Why](../hardware/README.md#before-you-connect-usb-to-the-esp32).
 
 Use 26 AWG wire for everything that carries power, and heat-shrink tubing around the diode and its joints.
 
@@ -147,27 +150,35 @@ Use 26 AWG wire for everything that carries power, and heat-shrink tubing around
 On the MiniBoost, the four holes are in one row. Read the labels, not the diagram's positions.
 
 1. Connect LOAD+ to **VIN** and LOAD− to **GND**. Leave the 5V hole open.
-2. **✅ Checkpoint** 🔧 With the battery in, 5V to GND measures 4.8 to 5.3 V. Now touch **EN** to GND: it drops to nearly 0 V within a few seconds. Unplug the battery.
+2. **✅ Checkpoint** 🔧 With the battery in, 5V to GND measures 4.8 to 5.3 V. Now touch **EN** to GND: it drops to nearly 0 V within a few seconds. If it does not, stop: the switch would not isolate anything. Unplug the battery.
 3. Connect **EN** to the middle pin of the switch, and one outer pin of the switch to GND. The third pin stays free. The pet is **off** when the switch connects EN to GND.
 4. Connect the MiniBoost's 5V → **1N4001 to 1N4007** diode → **5V** pin of the ESP32. The **stripe** points to the ESP32. Not a Schottky: [why](../hardware/README.md#why-these-diodes).
 5. Connect GND to **G**. Solder the capacitor between 3.3 and G, close to the display's wires.
-6. **✅ Checkpoint** 🔧 With no USB cable in the ESP32, plug in the battery and switch on. The ESP32's 5V pin measures 3.9 to 4.6 V, and its 3.3 pin 3.2 to 3.4 V. The eyes appear.
+6. **✅ Checkpoint** 🔧 With **no USB cable in the ESP32**, plug in the battery and switch on. The ESP32's 5V pin measures 3.9 to 4.6 V, and its 3.3 pin 3.2 to 3.4 V. The eyes appear. Switch off: the 5V pin falls below 0.1 V.
 
 ### Simple version
 
 LOAD+ → switch → **1N5817** diode → **5V** pin of the ESP32. The **stripe** points to the ESP32. LOAD− → G. Solder the capacitor between 3.3 and G.
 
-**✅ Checkpoint** 🔧 With a full battery and the switch on, the 5V pin reads about 0.3 V less than LOAD, and the 3.3 pin 3.2 to 3.4 V. Recharge when it starts to restart by itself.
+**✅ Checkpoint** 🔧 With **no USB cable in the ESP32**, a full battery and the switch on, the 5V pin reads about 0.3 V less than LOAD, and the 3.3 pin 3.2 to 3.4 V. Switch off: the 5V pin falls below 0.1 V. Recharge when it starts to restart by itself.
 
 ### Both versions
 
-You can plug in either USB port at any time while the computer or charger at the other end is **on**. Switch the pet off before you connect it to a computer or hub that is **switched off**, because the pet would try to power it.
+Mark which switch position is off, now that you have measured it. Then get used to this order:
+
+| To | Do |
+|---|---|
+| Upload or use the console | **Switch off.** Plug USB into the ESP32. The pet runs from USB. |
+| Go back to battery | Unplug USB from the ESP32. **Then** switch on. |
+| Charge | Plug USB into the *charger*. The switch may be on or off. |
+
+A dark screen does not mean off, because the pet may be asleep. Go by the switch.
 
 ## 10. Unlock sleep
 
 A new pet does not really sleep. It only switches its screen off, because a pet that cannot wake up again looks broken. Prove once that yours wakes up:
 
-1. Connect USB, open the serial monitor and type `waketest`.
+1. **Battery power off**, then connect USB. The pet runs from USB during the test. Open the serial monitor and type `waketest`.
 2. Put the pet down. When the screen goes dark, count to three and pick it up.
 3. It does this twice, first for light sleep and then for deep sleep. The serial monitor may disconnect in between.
 4. Type `status`. It should say `light sleep passed, deep sleep passed`.
@@ -180,7 +191,7 @@ The result is stored and survives new uploads. If a part fails, the pet comes ba
 | `woken by the timer` | Pick it up more firmly, or lower `wakeG` |
 | `it woke by itself` | Raise `wakeG` a little, and put it on a steadier table |
 
-Now unplug USB, because the pet stays awake while a computer is connected, and leave it alone.
+Now unplug USB, because the pet stays awake while a computer is connected. Switch the battery power on, and leave it alone.
 
 | After | It should |
 |---|---|
@@ -206,14 +217,15 @@ c.mounting.towardsUser = -3;
 c.mounting.faceLeanDeg = 8;
 ```
 
-Switch off, connect USB to the port marked **>_**, and upload.
+**Battery power off**, connect USB to the port marked **>_**, and upload. Unplug USB before you switch on again.
 
 ## 13. Final check
 
-- [ ] Standing on the desk, its eyes are level. Type `stream` in the console: `y` is about +1, `x` and `z` about 0.
+- [ ] Standing on the desk, its eyes are level. Type `stream` in the console (battery power off, USB in): `y` is about +1, `x` and `z` about 0.
 - [ ] Tap, double tap, shake, lift, tilt and turn it over. Each gives a different reaction.
 - [ ] It charges through the port marked with a **lightning bolt**, and nothing gets hot. Stay with it for the first full charge.
-- [ ] It falls asleep and wakes up.
+- [ ] It falls asleep and wakes up on battery, with no USB cable in the ESP32.
+- [ ] The off position of the switch is marked, and everyone who uses the pet knows the USB rule.
 
 Building one of the first? The [validation checklist](validation-checklist.md) lists the measurements that would help everyone.
 

@@ -6,6 +6,7 @@ No dates, because this is a spare-time project. Order may change with what build
 
 **0.2: the first real one**
 - [ ] The [validation checklist](validation-checklist.md) completed once
+- [ ] The battery side blocked from the ESP32's USB socket in hardware, and measured. Until then: [battery power off before USB](../hardware/README.md#before-you-connect-usb-to-the-esp32)
 - [ ] Display, sensor and sleep confirmed on hardware
 - [ ] Thresholds tuned from real recordings, and those recordings added as tests
 - [ ] First print, with dimensions corrected

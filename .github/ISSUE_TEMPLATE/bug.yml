@@ -17,7 +17,7 @@ body:
   - type: textarea
     attributes:
       label: Serial output
-      description: Type "status" in the serial monitor and paste everything from the start.
+      description: Switch the battery power off, then connect USB. Type "status" in the serial monitor and paste everything from the start.
       render: text
   - type: markdown
     attributes: {value: "Is it about safety, such as heat or a battery? Start the title with **SAFETY**."}

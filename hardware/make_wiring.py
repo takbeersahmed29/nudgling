@@ -3,7 +3,7 @@
 table, so the picture cannot disagree with the schematic."""
 import pathlib
 
-from design import VERSIONS
+from design import USB_RULE_SHORT, VERSIONS
 
 OUT = pathlib.Path(__file__).resolve().parent / "diagrams"
 W, H = 1500, 960
@@ -130,7 +130,11 @@ def draw(version, nets):
                 dx, dy, an = {"l": (-16, 6, "end"), "r": (16, 6, "start"), "b": (0, 32, "middle")}[side]
                 top.append(f'<text x="{px + dx}" y="{py + dy}" font-size="17" fill="{ink}" fill-opacity="{1 if used else .55}" text-anchor="{an}" font-weight="700">{lab}</text>')
     top.append('<rect x="375" y="58" width="80" height="26" rx="8" fill="#c9cddd"/><text x="415" y="77" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>')
-    top.append('<rect x="690" y="562" width="80" height="26" rx="8" fill="#c9cddd"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>')
+    top.append(f'<rect x="690" y="562" width="80" height="26" rx="8" fill="{RED}"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">USB-C</text>')
+    top.append(f'<rect x="910" y="846" width="560" height="98" rx="12" fill="#fff" stroke="{RED}" stroke-width="4"/>'
+               f'<text x="1190" y="880" font-size="24" text-anchor="middle" fill="{RED}" font-weight="700">{USB_RULE_SHORT} on the ESP32</text>'
+               '<text x="1190" y="905" font-size="16" text-anchor="middle" fill="#1c1f36">For every port, powered or not. Keep it off until USB is out again.</text>'
+               '<text x="1190" y="929" font-size="16" text-anchor="middle" fill="#1c1f36">Go by the switch: a sleeping pet has a dark screen too.</text>')
     sx, sy = b["SW1"][0], b["SW1"][1] + 27
     top.append(f'<path d="M{sx + 45} {sy}H{sx + 105}" stroke="#23263d" stroke-width="16" stroke-linecap="round"/><circle cx="{sx + 100}" cy="{sy}" r="11" fill="#f2ab27"/>')
     dx, dy = next(b[r] for r in ("D1", "D2") if r in b)[:2]

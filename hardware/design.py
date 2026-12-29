@@ -3,6 +3,12 @@ from this file. check_design.py tests it against the power rules below, and scri
 compares it with examples/NudglingPet/config.h.
 """
 
+# The one rule about USB. Every guide, the sketch and both diagrams repeat it, and
+# scripts/check_docs.py makes sure of that. It stays until a hardware change blocks the way from the
+# battery to the ESP32's USB socket AND somebody has measured that it does. See hardware/README.md.
+USB_RULE = "Switch the battery power OFF before you connect USB to the ESP32, and keep it off until USB is unplugged."
+USB_RULE_SHORT = "Battery power OFF before USB"
+
 # Part -> (title, pins on the left, pins on the right). Pin names match the board markings.
 PARTS = {
     "BT1": ("LiPo 3.7 V 500 mAh", [], ["+", "-"]),

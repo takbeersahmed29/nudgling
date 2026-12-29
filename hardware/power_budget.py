@@ -70,6 +70,29 @@ def on_5v_pin(version, v_batt, i, c):
     return max(c.v5, v_batt) - d1(i, c)          # above 5 V in, the booster passes its input through
 
 
+def into_port(version, port, v_batt, c):
+    """Current that the battery side pushes into a USB port held at `port` volts, if the pet is on.
+
+    Only our diode limits it here. The converter's own limit comes later and is higher.
+    """
+    if version == "simple":
+        return 0.1 * 10 ** ((v_batt - port - 0.29 - c.schottky) / 0.07)
+    return 10 ** ((max(c.v5, v_batt) - port + c.silicon - 0.93) / 0.14)
+
+
+def usb_table():
+    """What a USB port would see if somebody forgot to switch the pet off."""
+    def show(a):
+        return "under 0.1 mA" if a < 1e-4 else f"{a * 1000:.1f} mA" if a < 0.01 else f"{a * 1000:.0f} mA"
+
+    out = ["| Port at the other end | Boost | Simple, on battery | Simple, while charging |", "|---|---:|---:|---:|"]
+    for name, volts in (("Live, 5.0 V", 5.0), ("Live, 4.75 V", 4.75), ("Live, 4.4 V, the least that USB 2.0 allows at a device", 4.4)):
+        cells = [max(into_port(v, volts, b, c) for c in CASES.values()) for v, b in (("boost", 3.7), ("simple", 4.2), ("simple", 4.5))]
+        out.append(f"| {name} | " + " | ".join(map(show, cells)) + " |")
+    out.append("| Switched off or unpowered | " + " | ".join(["**not limited by our diode**"] * 3) + " |")
+    return "\n".join(out)
+
+
 def rail(version, v_batt, i, c):
     """The 3.3 V rail when the ESP32 board draws i amps."""
     return min(3.3, on_5v_pin(version, v_batt, i, c) - onboard_diode(i, c) - c.slope * i)
@@ -170,4 +193,6 @@ if __name__ == "__main__":
     if "--write" in sys.argv:
         f = pathlib.Path(__file__).with_name("power-budget.md")
         f.write_text(re.sub(r"(<!-- tables -->).*?(<!-- /tables -->)", lambda m: f"{m[1]}\n{text}\n{m[2]}", f.read_text(), flags=re.S))
-    print(text)
+        g = f.with_name("README.md")
+        g.write_text(re.sub(r"(<!-- usb -->).*?(<!-- /usb -->)", lambda m: f"{m[1]}\n{usb_table()}\n{m[2]}", g.read_text(), flags=re.S))
+    print(text, usb_table(), sep="\n\n")

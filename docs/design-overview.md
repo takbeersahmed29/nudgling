@@ -26,7 +26,7 @@ A small desk companion that seems alive, that a beginner can build for about $45
 
 **Hardware tap detection.** A tap lasts a few milliseconds and would fall between 100 Hz samples. The sensor's own click engine runs at 400 Hz.
 
-**5 V booster instead of a 3.3 V regulator.** Feeding the SuperMini's 5V pin costs battery life, because the voltage is converted twice. But then there is only ever one source of 3.3 V, and a diode keeps USB out of the battery side whatever the switch does. The earlier design was more efficient, but it relied on the builder to switch off before plugging in USB. [Details](../hardware/README.md#power-in-detail).
+**5 V booster instead of a 3.3 V regulator.** Feeding the SuperMini's 5V pin costs battery life, because the voltage is converted twice. But then there is only one source of 3.3 V, and a diode is meant to keep USB out of the battery side. It does **not** isolate the other direction: with the battery power on, the pet can feed the USB port it is plugged into. No version of the design solves that in hardware yet, so all of them still rely on the builder to switch off first. [Details](../hardware/README.md#power-in-detail).
 
 **Sleep has to be earned.** Sleeping is the one thing that can make the pet look dead. So the firmware checks the INT1 wire electrically before every sleep, refuses if anything cannot be confirmed, and stays out of hardware sleep until the builder has shown once that moving the pet wakes it.
 
@@ -50,6 +50,7 @@ An independent audit of the first version compiled and tested it, and still foun
 - A second tap could erase the first if samples arrived late.
 - In the simulator, the phone's motion sensor switched itself back on. Fixing it uncovered another fault: on newer Android browsers, up and down were swapped.
 - The power design was weaker than its description. The simple version loses voltage in two diodes, not one, and leaves the ESP32's range earlier than stated.
+- The guide said that a powered USB port could be connected at any time. A closer calculation showed that a weak port could be fed by the pet. The rule is now the same for every port: battery power off first.
 - The battery estimate gave single, hopeful numbers. The documentation check could pass without checking anything.
 
 ## Limits

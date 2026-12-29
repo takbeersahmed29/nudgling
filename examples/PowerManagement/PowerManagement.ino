@@ -1,4 +1,5 @@
 // Tests sleep on its own: counts down, sleeps, and wakes when moved. For measuring current.
+// Battery power OFF before USB: upload first, unplug USB, then switch on and measure on battery.
 // Wiring: as MotionDetection, plus LIS3DH INT1 -> GPIO3. An OLED is optional.
 // The USB serial port disappears while the chip sleeps. That is expected.
 // SPDX-License-Identifier: MIT

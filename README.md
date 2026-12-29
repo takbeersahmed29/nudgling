@@ -14,13 +14,15 @@ Nudgling is an open-source robot pet for your desk. It has animated OLED eyes an
 
 > [!IMPORTANT]
 > **Alpha: nobody has built one yet.** The firmware compiles and boots in an emulator, the logic is tested, and the enclosure passes digital fit checks. The electronics and the printed parts have not been tested on real hardware. See [what is and is not verified](docs/testing.md).
+>
+> **If you add a battery:** Switch the battery power OFF before you connect USB to the ESP32, and keep it off until USB is unplugged. [Why](hardware/README.md#before-you-connect-usb-to-the-esp32).
 
 ## What you get
 
 - **A reusable eye engine.** 13 expressions, smooth morphing, blinking, winking and independent gaze. No dependencies, no blocking delays.
 - **Motion events from an accelerometer.** Tap, double tap, shake, pick up, put down, tilt and upside down, with filtering and cooldowns.
 - **Personalities as plain tables.** Four are included: sunny, grumpy, shy and zoomy. Writing your own takes about ten lines.
-- **Careful sleep.** It dims, then light-sleeps, then deep-sleeps, and wakes when you move it. It refuses to sleep if it cannot confirm that it would wake up.
+- **Careful sleep.** It dims, then light-sleeps, then deep-sleeps, and is meant to wake when you move it. It refuses to sleep until you have shown on your own pet that it does.
 - **A parametric enclosure** in CadQuery, with STL and STEP files, two styles, versions for 0.96" and 1.3" displays, and small prints to test the fit first.
 - **Wiring you can check.** One table generates the schematics and the wiring diagrams, and a test compares it with the firmware.
 
@@ -80,7 +82,7 @@ Every setting is in [`config.h`](examples/NudglingPet/config.h). The serial cons
 
 ## The hardware
 
-An ESP32-C3 SuperMini, a 128 x 64 I2C OLED, a LIS3DH accelerometer, a LiPo battery and an Adafruit bq25185 charger. A small booster keeps the supply steady as the battery drains. A [simple version](hardware/README.md) without it is there for quick tests.
+An ESP32-C3 SuperMini, a 128 x 64 I2C OLED, a LIS3DH accelerometer, a LiPo battery and an Adafruit bq25185 charger. A small booster is there to keep the supply steady as the battery drains. This is a design on paper: nobody has built or measured it. A [simple version](hardware/README.md) without it is there for quick tests.
 
 | | |
 |---|---|
@@ -113,7 +115,7 @@ If you only need eyes on a display and GPL-3.0 suits you, [FluxGarage RoboEyes](
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-**How this was made.** Takbeer Ahmed started and maintains the project. Version 0.1.0 (code, CAD, diagrams and documentation) was largely written by an AI assistant, Claude, under his direction. Please review it as you would any new project, and open an issue if something looks wrong.
+**How this was made.** Takbeer Ahmed started and maintains the project. Version 0.1.0-alpha (code, CAD, diagrams and documentation) was largely written by an AI assistant, Claude, under his direction. Please review it as you would any new project, and open an issue if something looks wrong.
 
 ## License
 

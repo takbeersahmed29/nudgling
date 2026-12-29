@@ -156,7 +156,8 @@
 <circle cx="930" cy="125" r="8" fill="#f2ab27" stroke="#fff" stroke-width="2"/>
 <circle cx="1060" cy="125" r="8" fill="#f2ab27" stroke="#fff" stroke-width="2"/>
 <rect x="375" y="58" width="80" height="26" rx="8" fill="#c9cddd"/><text x="415" y="77" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>
-<rect x="690" y="562" width="80" height="26" rx="8" fill="#c9cddd"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#1c1f36">USB-C</text>
+<rect x="690" y="562" width="80" height="26" rx="8" fill="#d3341a"/><text x="730" y="581" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">USB-C</text>
+<rect x="910" y="846" width="560" height="98" rx="12" fill="#fff" stroke="#d3341a" stroke-width="4"/><text x="1190" y="880" font-size="24" text-anchor="middle" fill="#d3341a" font-weight="700">Battery power OFF before USB on the ESP32</text><text x="1190" y="905" font-size="16" text-anchor="middle" fill="#1c1f36">For every port, powered or not. Keep it off until USB is out again.</text><text x="1190" y="929" font-size="16" text-anchor="middle" fill="#1c1f36">Go by the switch: a sleeping pet has a dark screen too.</text>
 <path d="M725 112H785" stroke="#23263d" stroke-width="16" stroke-linecap="round"/><circle cx="780" cy="112" r="11" fill="#f2ab27"/>
 <rect x="1030" y="100" width="9" height="50" fill="#d5d8e6"/><text x="995" y="176" font-size="16" text-anchor="middle" fill="#1c1f36">stripe towards the ESP32</text>
 <text x="610.0" y="111" font-size="16" fill="#e8820c" text-anchor="middle" font-weight="700">3.0 to 4.5 V</text>

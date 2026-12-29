@@ -1,5 +1,9 @@
 // Everything you are likely to change is in this file.
 // The defaults match docs/build-guide.md and hardware/README.md.
+//
+// Uploading to a pet that has a battery?
+// Switch the battery power OFF before you connect USB to the ESP32,
+// and keep it off until USB is unplugged.
 #pragma once
 #include <Nudgling.h>
 
