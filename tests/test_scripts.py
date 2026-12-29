@@ -59,6 +59,31 @@ class CheckDocs(unittest.TestCase):
         code, _ = run(self.zip)
         self.assertNotEqual(code, 0)
 
+    def change(self, page, old, new):
+        """Changes one file, and expects the check to fail."""
+        p = self.zip / page
+        text = p.read_text()
+        self.assertIn(old, text, page)
+        p.write_text(text.replace(old, new, 1))
+        code, out = run(self.zip)
+        self.assertEqual(code, 1, f"{page} was changed and nobody noticed")
+        p.write_text(text)
+        return out
+
+    def test_the_usb_rule_cannot_be_weakened(self):
+        rule = "Switch the battery power OFF before you connect USB to the ESP32"
+        for page in ("README.md", "hardware/README.md", "docs/troubleshooting.md", "docs/validation-checklist.md", "SECURITY.md",
+                     "hardware/schematics/nudgling-boost.kicad_sch", "examples/NudglingPet/config.h"):
+            self.assertIn("USB rule", self.change(page, rule, "Be careful with USB"))
+        self.assertIn("contradicts", self.change("docs/build-guide.md", "### Both versions", "You can plug in USB at any time.\n\n### Both versions"))
+
+    def test_the_version_is_the_same_everywhere(self):
+        self.change("library.properties", "0.1.0-alpha", "0.2.0")
+        self.change("CHANGELOG.md", "## 0.1.0-alpha", "## 0.0.9")
+
+    def test_the_alpha_cannot_claim_to_be_built(self):
+        self.change("docs/releases/v0.1.0-alpha.md", "Nobody has built one yet.", "It works.")
+
     def test_notices_a_wrong_price_and_a_wrong_pin(self):
         for page, old, new in (("README.md", "$29 to $43", "$30 to $45"), ("docs/build-guide.md", "| INT1 | 3 |", "| INT1 | 4 |")):
             p = self.zip / page

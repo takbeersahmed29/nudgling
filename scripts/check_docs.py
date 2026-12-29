@@ -27,6 +27,8 @@ def read(p):
     return (ROOT / p).read_text(encoding="utf-8")
 
 
+VERSION = re.search(r'NUDGLING_VERSION "([^"]+)"', read("src/core/Version.h"))[1]
+RELEASE_NOTES = f"docs/releases/v{VERSION}.md"
 GENERATED = {".git", ".pio", "build", "dist", "__pycache__", ".venv", "venv", "node_modules", ".vscode", ".idea"}
 
 
@@ -89,7 +91,40 @@ for f in files:
         for sda, scl in re.findall(r"Wire\.begin\((\d+), (\d+)", read(f)):
             check((sda, scl) == ("6", "7"), f"{f}: uses pins {sda} and {scl}")
 
+# The USB rule. It protects people's computers, so no page may drop it, weaken it or contradict it.
+def flat(f):
+    text = read(f).replace("\\n", " ")                                   # line breaks inside schematics
+    text = re.sub(r"^\s*(//|>|#)+ ?", " ", text, flags=re.M).replace("*", "")
+    return re.sub(r"\s+", " ", text)
+
+
+SHORT = design.USB_RULE_SHORT.lower()
+for f in ("README.md", "SECURITY.md", "CHANGELOG.md", "hardware/README.md", "enclosure/README.md", "docs/build-guide.md",
+          "docs/troubleshooting.md", "docs/validation-checklist.md", RELEASE_NOTES, "examples/NudglingPet/config.h",
+          "hardware/schematics/nudgling-boost.kicad_sch", "hardware/schematics/nudgling-simple.kicad_sch"):
+    check(design.USB_RULE.lower() in flat(f).lower(), f"{f}: the USB rule from hardware/design.py is missing or worded differently")
+for f in ("hardware/diagrams/wiring-boost.svg", "hardware/diagrams/wiring-simple.svg", "hardware/schematics/nudgling-boost.kicad_sch",
+          "hardware/schematics/nudgling-simple.kicad_sch", "examples/PowerManagement/PowerManagement.ino", "docs/roadmap.md"):
+    check(SHORT in flat(f).lower(), f"{f}: should say '{design.USB_RULE_SHORT}'")
+# Phrases from earlier versions that made an exception for powered ports, or promised isolation.
+for bad in (r"(plug|connect)[^.|]{0,40}usb[^.|]{0,40}at any time", r"live usb port[^.|]{0,40}(wins|safe)", r"nothing flows into it",
+            r"usb[^.|]{0,60}cannot reach the (charger|battery)", r"keep usb and battery apart", r"whatever the switch does",
+            r"before you connect it to (anything|a computer)[^.|]{0,20}switched off", r"usb port that has no power of its own"):
+    for f in files:
+        if f.endswith((".md", ".py", ".h", ".cpp", ".ino", ".svg", ".kicad_sch", ".yml", ".html")) and f not in ("scripts/check_docs.py", "tests/test_scripts.py"):
+            m = re.search(bad, flat(f), re.I)
+            check(not m, f"{f}: contradicts the USB rule: '{m and m[0]}'")
+
+# One version number everywhere.
+check(f"version={VERSION}\n" in read("library.properties"), f"library.properties: the version should be {VERSION}")
+check(f"\n## {VERSION}\n" in read("CHANGELOG.md"), f"CHANGELOG.md: no section for {VERSION}")
+check(f"v{VERSION}" in read(RELEASE_NOTES), f"{RELEASE_NOTES}: should name v{VERSION}")
+if "alpha" in VERSION:
+    for f in ("README.md", "docs/testing.md", "docs/build-guide.md", "hardware/README.md", RELEASE_NOTES):
+        check(re.search(r"nobody has (built|printed)|has been built|without a finished unit", flat(f), re.I), f"{f}: should say that nobody has built one")
+
 # Generated tables, and settings that exist in two places.
+check(power_budget.usb_table() in read("hardware/README.md"), "hardware/README.md: the USB table is out of date: run power_budget.py --write")
 check(power_budget.tables() in read("hardware/power-budget.md"), "power-budget.md is out of date: run power_budget.py --write")
 check(bom.tables() in read("hardware/bom.md"), "bom.md is out of date: run bom.py --write")
 for f in ("README.md", "docs/build-guide.md"):

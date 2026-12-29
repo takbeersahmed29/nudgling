@@ -3,11 +3,13 @@
 
     pip install playwright==1.63.0 && playwright install chromium
     python tests/simulator/test_page.py            (set CHROME to use an installed browser)
+    python tests/simulator/test_page.py --url https://...   tests a published page instead
 """
 import functools
 import http.server
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -66,13 +68,18 @@ def phone_sensor(browser, url, problems):
 
 
 def main():
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT / "simulator/dist")
+    # Serve from a sub-path, as GitHub Pages does. A link that starts with "/" would fail here.
+    site = tempfile.TemporaryDirectory()
+    shutil.copytree(ROOT / "simulator/dist", pathlib.Path(site.name) / "nudgling")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site.name)
     handler.log_message = lambda *a: None
     http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
-    # Serve from a sub-path, as GitHub Pages does.
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    url = f"http://127.0.0.1:{server.server_port}/nudgling/"
+    if "--url" in sys.argv:
+        url = sys.argv[sys.argv.index("--url") + 1]
+    print("testing", url)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--no-sandbox"])
