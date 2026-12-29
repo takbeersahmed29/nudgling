@@ -70,6 +70,8 @@ jobs:
           test -x build/tests/parity
           node --test tests/simulator/*.mjs
       - run: python tests/simulator/test_page.py
+      - name: The release files can be put together
+        run: python scripts/make_release.py
 
   docs:
     name: Documentation

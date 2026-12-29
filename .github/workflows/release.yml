@@ -1,0 +1,33 @@
+name: Draft release
+# Started by hand. Makes a DRAFT that only maintainers can see. A person publishes it.
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - name: Read the version
+        run: echo "TAG=v$(sed -n 's/.*NUDGLING_VERSION "\(.*\)"/\1/p' src/core/Version.h)" >> "$GITHUB_ENV"
+      - run: python scripts/check_docs.py
+      - run: pip install ziglang==0.13.0 && python scripts/build_simulator.py
+      - run: python scripts/make_release.py
+      - name: Replace an older draft, but never a published release
+        run: |
+          if gh release view "$TAG" --json isDraft --jq .isDraft > draft.txt 2> /dev/null; then
+            test "$(cat draft.txt)" = true || { echo "$TAG is already published"; exit 1; }
+            gh release delete "$TAG" --yes
+          fi
+          pre=; case "$TAG" in *-*) pre=--prerelease;; esac
+          sed 1d "docs/releases/$TAG.md" > notes.md
+          gh release create "$TAG" --draft $pre --target "$GITHUB_SHA" --notes-file notes.md \
+            --title "$(sed -n '1s/^# //p' "docs/releases/$TAG.md")" build/release/*

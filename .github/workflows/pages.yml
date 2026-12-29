@@ -2,7 +2,7 @@ name: Publish simulator
 on:
   push:
     branches: [main]
-    paths: ["src/core/**", "simulator/**", "scripts/build_simulator.py", ".github/workflows/pages.yml"]
+    paths: ["src/core/**", "simulator/**", "scripts/build_simulator.py", "tests/simulator/test_page.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,9 +11,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    # Runs in a private repository too, so everything but the last step is known to work.
+    name: Build and test the page
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install ziglang==0.13.0 playwright==1.63.0 && playwright install --with-deps chromium
+      - run: python scripts/build_simulator.py
+      - run: python tests/simulator/test_page.py
+      - uses: actions/upload-pages-artifact@v5
+        with: {path: simulator/dist}
+
   deploy:
-    # Pages is only switched on once the repository is public.
+    name: Publish on GitHub Pages
+    # Publishes only once the repository is public, and Pages is set to "GitHub Actions".
     if: ${{ !github.event.repository.private }}
+    needs: build
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -21,13 +37,22 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  check:
+    name: Test the published page
+    needs: deploy
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - run: pip install ziglang==0.13.0 && python scripts/build_simulator.py
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with: {path: simulator/dist}
-      - id: deploy
-        uses: actions/deploy-pages@v5
+      - run: pip install playwright==1.63.0 && playwright install --with-deps chromium
+      - run: python tests/simulator/test_page.py --url "$URL"
+        env:
+          URL: ${{ needs.deploy.outputs.url }}
